@@ -6,6 +6,8 @@ import Link from "next/link";
 import React from "react";
 import { sendGTMEvent } from "@next/third-parties/google";
 import * as amplitude from "@amplitude/analytics-browser";
+import { openStoreCtaInNewTab } from "@/app/_lib/store-cta-tracking";
+import { buildStoreUrl } from "@/app/_lib/store-links";
 
 const fadeInUpVariant = {
   hidden: { opacity: 0, y: 20 },
@@ -91,10 +93,12 @@ export default function Seventh() {
           whileHover={{ scale: 1.05 }}
           transition={{ type: "spring", stiffness: 200 }}
         >
-          <Link
+          <a
             target="_blank"
-            href="https://apps.apple.com/kr/app/썸타임-지역-대학생-소개팅/id6746120889"
-            onClick={() => {
+            rel="noopener noreferrer"
+            href={buildStoreUrl({ store: "ios", surface: "landing_home_mobile" })}
+            onClick={(event) => {
+              openStoreCtaInNewTab(event, { store: "ios", surface: "landing_home_mobile" });
               amplitude.track("Click_Download", {
                 platform: "app_store",
                 type: "Mobile",
@@ -111,16 +115,18 @@ export default function Seventh() {
               alt="앱스토어 링크 버튼"
               style={{ width: "auto", height: "auto" }}
             />
-          </Link>
+          </a>
         </motion.div>
         <motion.div
           whileHover={{ scale: 1.05 }}
           transition={{ type: "spring", stiffness: 200 }}
         >
-          <Link
+          <a
             target="_blank"
-            href="https://play.google.com/store/apps/details?id=com.smartnewb.sometimes"
-            onClick={() => {
+            rel="noopener noreferrer"
+            href={buildStoreUrl({ store: "android", surface: "landing_home_mobile" })}
+            onClick={(event) => {
+              openStoreCtaInNewTab(event, { store: "android", surface: "landing_home_mobile" });
               amplitude.track("Click_Download", {
                 platform: "google_play",
                 type: "Mobile",
@@ -140,7 +146,7 @@ export default function Seventh() {
               alt="구글 플레이 링크 버튼"
               style={{ width: "auto", height: "auto" }}
             />
-          </Link>
+          </a>
         </motion.div>
       </motion.div>
 

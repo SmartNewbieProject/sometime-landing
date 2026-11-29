@@ -16,7 +16,9 @@ export const UNIVERSITY_PROOF_FACTS = [
   { label: "1:1 첫 답장 속도", value: "채팅방 2,361개 기준 중앙값 11.7분 · 24시간 내 답장률 96.2%" },
 ] as const;
 
-const CAMPUS_HUB_BASE = "https://campus.some-in-univ.com";
+// campus.some-in-univ.com 은 some-in-univ.com/campus 로 301 통합됐다.
+// /campus/* 는 Vercel rewrite 로 별도 앱이 서빙하므로 external: true(일반 <a>)를 유지한다.
+const CAMPUS_HUB_BASE = "https://some-in-univ.com";
 
 const CAMPUS_SEO_SLUG_BY_CODE: Record<string, string> = {
   HBU: "hanbat-university",

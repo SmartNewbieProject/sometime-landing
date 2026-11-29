@@ -7,15 +7,17 @@ import {
   UNIVERSITY_PROOF_FACTS,
 } from "./university-aeo";
 
-test("buildUniversityCampusLinks maps flagship university codes to campus.some-in-univ.com", () => {
+test("buildUniversityCampusLinks maps flagship university codes to canonical some-in-univ.com/campus", () => {
   const kaist = buildUniversityCampusLinks({ code: "KAIST", displayName: "KAIST" });
   assert.equal(kaist.length, 2);
-  assert.equal(kaist[0].href, "https://campus.some-in-univ.com/campus/kaist/meal");
-  assert.equal(kaist[1].href, "https://campus.some-in-univ.com/campus/kaist");
+  assert.equal(kaist[0].href, "https://some-in-univ.com/campus/kaist/meal");
+  assert.equal(kaist[1].href, "https://some-in-univ.com/campus/kaist");
+  assert.equal(kaist[0].external, true);
 
   const other = buildUniversityCampusLinks({ code: "UNKNOWN", displayName: "테스트대학교" });
   assert.equal(other.length, 1);
-  assert.equal(other[0].href, "https://campus.some-in-univ.com/campus");
+  assert.equal(other[0].href, "https://some-in-univ.com/campus");
+  assert.equal(other[0].external, true);
 });
 
 test("buildUniversityFaqs includes 5 tailored FAQs including no-score-cut and regional matching", () => {

@@ -61,8 +61,8 @@ function validClickId(value: string | null): string | undefined {
 function storeDestination(url: URL, store: Store) {
   const destinationAppId =
     store === "android"
-      ? url.searchParams.get("id") ?? undefined
-      : url.pathname.match(/\/id(\d+)/)?.[1];
+      ? (url.searchParams.get("id") ?? "com.smartnewb.sometimes")
+      : (url.pathname.match(/\/id(\d+)/)?.[1] ?? "6746120889");
 
   return {
     destination_url: `${url.origin}${url.pathname}`,
