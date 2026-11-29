@@ -119,10 +119,10 @@ test("store clicks separate inbound campaign and outbound placement with a canon
   assert.equal(properties?.surface, "landing_download_hub");
   assert.equal(properties?.store, "ios");
   assert.equal(properties?.page_host, "info.some-in-univ.com");
-  assert.equal(properties?.destination_url, "https://apps.apple.com/kr/app/id6746120889");
+  assert.equal(properties?.destination_url, "https://api.some-in-univ.com/go/store-ios");
   assert.ok(String(properties?.destination_url).length < 255);
-  assert.equal(properties?.destination_host, "apps.apple.com");
-  assert.equal(properties?.destination_path, "/kr/app/id6746120889");
+  assert.equal(properties?.destination_host, "api.some-in-univ.com");
+  assert.equal(properties?.destination_path, "/go/store-ios");
   assert.equal(properties?.destination_app_id, "6746120889");
   assert.equal(properties?.incoming_utm_source, "newsletter");
   assert.equal(properties?.incoming_utm_medium, "email");
@@ -139,7 +139,8 @@ test("store clicks separate inbound campaign and outbound placement with a canon
   const url = new URL(destination);
   assert.equal(url.searchParams.get("attribution_id"), properties?.attribution_id);
   assert.equal(url.searchParams.get("touch_id"), properties?.touch_id);
-  assert.equal(url.hostname, "apps.apple.com");
+  assert.equal(url.hostname, "api.some-in-univ.com");
+  assert.equal(url.pathname, "/go/store-ios");
 });
 
 test("native anchor navigation is preserved while click identifiers are appended", (t) => {
@@ -165,10 +166,10 @@ test("native anchor navigation is preserved while click identifiers are appended
     });
     assert.equal(preventDefault.mock.callCount(), 0);
     const clicked = new URL(anchor.href);
-    const referrer = new URLSearchParams(clicked.searchParams.get("referrer") ?? "");
-    assert.equal(clicked.hostname, "play.google.com");
+    assert.equal(clicked.hostname, "api.some-in-univ.com");
+    assert.equal(clicked.pathname, "/go/store-android");
+    assert.ok(clicked.searchParams.get("attribution_id"));
     assert.ok(clicked.searchParams.get("touch_id"));
-    assert.equal(referrer.get("touch_id"), clicked.searchParams.get("touch_id"));
   }
   assert.equal(init.mock.callCount(), 0);
   assert.equal(track.mock.callCount(), 0);

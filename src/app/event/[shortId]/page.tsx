@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
 import ReactFullpage from "@fullpage/react-fullpage";
 import { sendGTMEvent } from "@next/third-parties/google";
 import * as amplitude from "@amplitude/analytics-browser";
+import { openStoreCtaInNewTab } from "@/app/_lib/store-cta-tracking";
+import { buildStoreUrl } from "@/app/_lib/store-links";
 
 interface MessageData {
   message: string;
@@ -679,10 +680,14 @@ export default function MessagePage() {
                     className="flex flex-col items-center gap-3 sm:gap-4"
                     variants={fadeUp}
                   >
-                    <Link
-                      href="https://apps.apple.com/kr/app/썸타임-지역-대학생-소개팅/id6746120889"
+                    <a
+                      href={buildStoreUrl({ store: "ios", surface: "landing_event" })}
                       target="_blank"
-                      onClick={() => handleDownloadClick("app_store")}
+                      rel="noopener noreferrer"
+                      onClick={(event) => {
+                        openStoreCtaInNewTab(event, { store: "ios", surface: "landing_event" });
+                        handleDownloadClick("app_store");
+                      }}
                       className="transform hover:scale-105 transition-transform"
                     >
                       <Image
@@ -692,11 +697,15 @@ export default function MessagePage() {
                         alt="앱스토어 다운로드"
                         className="w-[160px] sm:w-[180px] h-auto"
                       />
-                    </Link>
-                    <Link
-                      href="https://play.google.com/store/apps/details?id=com.smartnewb.sometimes"
+                    </a>
+                    <a
+                      href={buildStoreUrl({ store: "android", surface: "landing_event" })}
                       target="_blank"
-                      onClick={() => handleDownloadClick("google_play")}
+                      rel="noopener noreferrer"
+                      onClick={(event) => {
+                        openStoreCtaInNewTab(event, { store: "android", surface: "landing_event" });
+                        handleDownloadClick("google_play");
+                      }}
                       className="transform hover:scale-105 transition-transform"
                     >
                       <Image
@@ -706,7 +715,7 @@ export default function MessagePage() {
                         alt="구글플레이 다운로드"
                         className="w-[160px] sm:w-[180px] h-auto"
                       />
-                    </Link>
+                    </a>
                   </motion.div>
 
                   {/* 추가 강조 문구 */}

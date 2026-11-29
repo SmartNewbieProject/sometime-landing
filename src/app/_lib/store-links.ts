@@ -23,14 +23,24 @@ export const GOOGLE_PLAY_URL =
   process.env.NEXT_PUBLIC_GOOGLE_PLAY_URL ??
   "https://play.google.com/store/apps/details?id=com.smartnewb.sometimes";
 
-const STORE_URLS: Record<Store, string> = {
-  ios: APP_STORE_URL,
-  android: GOOGLE_PLAY_URL,
+const DEFAULT_STORE_REDIRECT_BASE = "https://api.some-in-univ.com/go";
+const STORE_SHORT_CODES: Record<Store, string> = {
+  ios: process.env.NEXT_PUBLIC_STORE_CTA_IOS_SHORT_CODE ?? "store-ios",
+  android: process.env.NEXT_PUBLIC_STORE_CTA_ANDROID_SHORT_CODE ?? "store-android",
 };
 const UTM_LINK_IDS: Record<Store, string | undefined> = {
   ios: process.env.NEXT_PUBLIC_STORE_CTA_IOS_UTM_LINK_ID,
   android: process.env.NEXT_PUBLIC_STORE_CTA_ANDROID_UTM_LINK_ID,
 };
+
+/** /go 는 Nest 전역 접두사 /api 밖에 있다(api.some-in-univ.com/go/:code). /api/go 는 404 다. */
+export function getStoreRedirectBase(): string {
+  const explicit = process.env.NEXT_PUBLIC_STORE_REDIRECT_BASE?.trim();
+  if (explicit) return explicit.replace(/\/+$/, "").replace(/\/api\/go$/, "/go");
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (apiUrl) return `${apiUrl.replace(/\/+$/, "").replace(/\/api$/, "")}/go`;
+  return DEFAULT_STORE_REDIRECT_BASE;
+}
 
 function sanitizeContentKey(contentKey?: string): string | undefined {
   if (!contentKey) return undefined;
@@ -62,7 +72,9 @@ export function buildStoreUrl({
   surface: StoreCtaSurface;
   contentKey?: string;
 }): string {
-  const url = new URL(STORE_URLS[store]);
+  // /go/store-* 단축 링크가 kr.utm_events 클릭을 남기고 AppsFlyer OneLink(af_sub1=attribution_id)로 보내
+  // iOS·Android 모두 설치→가입→결제까지 귀속된다(2026-11-27 운영 확인).
+  const url = new URL(`${getStoreRedirectBase()}/${STORE_SHORT_CODES[store]}`);
   const attribution = buildStoreAttribution(surface, contentKey);
 
   url.searchParams.set("store", store);
@@ -71,16 +83,6 @@ export function buildStoreUrl({
 
   const utmLinkId = UTM_LINK_IDS[store];
   if (utmLinkId) url.searchParams.set("utm_link_id", utmLinkId);
-
-  if (store === "ios") {
-    url.searchParams.set("ct", attribution.utm_campaign);
-    url.searchParams.set("mt", "8");
-  } else {
-    url.searchParams.set(
-      "referrer",
-      new URLSearchParams({ ...attribution, surface }).toString(),
-    );
-  }
 
   return url.toString();
 }
@@ -100,7 +102,7 @@ export function appendStoreClickIds({
   url.searchParams.set("attribution_id", attributionId);
   url.searchParams.set("touch_id", touchId);
 
-  if (store === "android") {
+  if (store === "android" && url.hostname === "play.google.com") {
     const referrer = new URLSearchParams(url.searchParams.get("referrer") ?? "");
     referrer.set("attribution_id", attributionId);
     referrer.set("touch_id", touchId);

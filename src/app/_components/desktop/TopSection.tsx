@@ -4,10 +4,11 @@ import RightArrow from "../icon/RightArrow";
 import { motion } from "framer-motion";
 import { arrowRightVariants, floatVariants } from "@/app/_lib/motion";
 import DesktopArrowBottom from "../icon/DesktopArrowBottom";
-import Link from "next/link";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { useRouter } from "next/navigation";
 import { track } from "@amplitude/analytics-browser";
+import { openStoreCtaInNewTab } from "@/app/_lib/store-cta-tracking";
+import { buildStoreUrl } from "@/app/_lib/store-links";
 export default function TopSection() {
   const router = useRouter();
   return (
@@ -54,9 +55,11 @@ export default function TopSection() {
           </div>
 
           <div className="absolute bottom-[32px] flex gap-[10px] -translate-x-1/2 left-[calc(50%+280px)]">
-            <Link
-              href="https://apps.apple.com/kr/app/썸타임-지역-대학생-소개팅/id6746120889"
+            <a
+              href={buildStoreUrl({ store: "ios", surface: "landing_home_hero" })}
               target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => openStoreCtaInNewTab(event, { store: "ios", surface: "landing_home_hero" })}
             >
               <Image
                 src="/images/app-store.png"
@@ -66,10 +69,12 @@ export default function TopSection() {
                 style={{ width: "auto", height: "auto" }}
                 priority
               />
-            </Link>
-            <Link
-              href="https://play.google.com/store/apps/details?id=com.smartnewb.sometimes"
+            </a>
+            <a
+              href={buildStoreUrl({ store: "android", surface: "landing_home_hero" })}
               target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => openStoreCtaInNewTab(event, { store: "android", surface: "landing_home_hero" })}
             >
               <Image
                 src="/images/google-play.png"
@@ -79,7 +84,7 @@ export default function TopSection() {
                 style={{ width: "auto", height: "auto" }}
                 priority
               />
-            </Link>
+            </a>
           </div>
           <motion.div
             variants={floatVariants}

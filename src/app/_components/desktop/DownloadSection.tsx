@@ -2,9 +2,10 @@
 import Image from "next/image";
 import React from "react";
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { track } from "@amplitude/analytics-browser";
+import { openStoreCtaInNewTab } from "@/app/_lib/store-cta-tracking";
+import { buildStoreUrl } from "@/app/_lib/store-links";
 export default function DownloadSection() {
   return (
     <div className="h-[464px] font-wantedSans w-full flex flex-col bg-[#7A4AE2] justify-center items-center">
@@ -24,10 +25,12 @@ export default function DownloadSection() {
       </div>
       <div className=" flex  items-center gap-[38px] mt-[30px] ">
         <motion.button whileHover={{ scale: 1.1 }}>
-          <Link
+          <a
             target="_blank"
-            href="https://apps.apple.com/kr/app/썸타임-지역-대학생-소개팅/id6746120889"
-            onClick={() => {
+            rel="noopener noreferrer"
+            href={buildStoreUrl({ store: "ios", surface: "landing_home_footer" })}
+            onClick={(event) => {
+              openStoreCtaInNewTab(event, { store: "ios", surface: "landing_home_footer" });
               track("Click_Download", {
                 platform: "app_store",
                 type: "Desktop",
@@ -42,13 +45,15 @@ export default function DownloadSection() {
               height={50}
               alt="앱스토어 링크"
             />
-          </Link>
+          </a>
         </motion.button>
         <motion.button whileHover={{ scale: 1.1 }}>
-          <Link
+          <a
             target="_blank"
-            href="https://play.google.com/store/apps/details?id=com.smartnewb.sometimes"
-            onClick={() => {
+            rel="noopener noreferrer"
+            href={buildStoreUrl({ store: "android", surface: "landing_home_footer" })}
+            onClick={(event) => {
+              openStoreCtaInNewTab(event, { store: "android", surface: "landing_home_footer" });
               track("Click_Download", {
                 platform: "google_play",
                 type: "Desktop",
@@ -66,7 +71,7 @@ export default function DownloadSection() {
               height={50}
               alt="구글플레이 링크"
             />
-          </Link>
+          </a>
         </motion.button>
       </div>
     </div>
