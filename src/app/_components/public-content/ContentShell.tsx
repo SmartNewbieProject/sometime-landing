@@ -23,6 +23,7 @@ const helpLinks = [
   { href: "/college-meeting", label: "대학생 미팅" },
   { href: "/korea-japan-matching", label: "한일 매칭" },
   { href: "/block-acquaintances", label: "지인 차단" },
+  { href: "/mbti-compatibility", label: "MBTI 궁합표" },
   { href: "/privacy/easy", label: "개인정보 안내" },
   { href: "/community-guidelines", label: "커뮤니티 가이드" },
   { href: "/about", label: "서비스 소개" },

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { MBTI_TYPES } from "./_lib/mbti-compatibility";
 import { getCardNewsLifecycle } from "./_lib/public-content-lifecycle";
 import {
   getAllBlogArticles,
@@ -147,6 +148,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: `${SITE_URL}/mbti-compatibility`,
+      lastModified: getStaticSitemapLastmod("/mbti-compatibility"),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
       url: `${SITE_URL}/ja`,
       lastModified: getStaticSitemapLastmod("/ja"),
       changeFrequency: "weekly",
@@ -244,5 +251,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.65,
   }));
 
-  return [...staticEntries, ...blogEntries, ...cardNewsEntries, ...universityEntries];
+  const mbtiTypeEntries: MetadataRoute.Sitemap = MBTI_TYPES.map((type) => ({
+    url: `${SITE_URL}/mbti-compatibility/${type.toLowerCase()}`,
+    lastModified: getStaticSitemapLastmod("/mbti-compatibility"),
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
+
+  return [...staticEntries, ...mbtiTypeEntries, ...blogEntries, ...cardNewsEntries, ...universityEntries];
 }
