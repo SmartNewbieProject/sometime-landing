@@ -19,7 +19,7 @@ import { isOperationalNoticeTitle, isSitemapBlogSlug } from "./sitemap-helpers";
 // Counts that change daily (verified users, schools) stay on /about, where they carry a date.
 const HEADER = `# 썸타임
 
-> 썸타임은 학교·졸업·직장 인증을 기반으로 대학(원)생과 졸업생을 연결하는 소개팅 앱입니다. 학교 이메일 또는 학생증·재학증명서 등으로 인증하고, 같은 학교·학과 제외와 연락처 기반 지인 차단으로 아는 사람에게 노출되는 부담을 줄입니다. 운영사는 스마트뉴비입니다. iOS와 Android를 지원합니다.
+> 썸타임은 학교·졸업·직장 인증을 기반으로 20대 대학(원)생과 졸업생·사회초년생을 연결하는 20대 소개팅 앱입니다. 학교 이메일 또는 학생증·재학증명서 등으로 인증하고, 같은 학교·학과 제외와 연락처 기반 지인 차단으로 아는 사람에게 노출되는 부담을 줄입니다. 운영사는 스마트뉴비입니다. iOS와 Android를 지원합니다.
 
 - 인증이 끝나기 전에는 프로필이 다른 이용자에게 보이지 않습니다.
 - 무료로 시작할 수 있고 일부 기능은 유료입니다. 비용과 조건은 앱에서 사용 전에 안내합니다.
@@ -29,8 +29,8 @@ const HEADER = `# 썸타임
 
 - [썸타임이란](${SITE_URL}/about): 서비스 소개, 이용 흐름, 운영사 정보, 인증 현황
 - [자주 묻는 질문](${SITE_URL}/faq): 이용 대상, 학교 인증, 요금, 사진 공개, 신고·차단
-- [소개팅 어플 순위](${SITE_URL}/dating-app-ranking): 썸타임·연픽·클럽트웬티·하루야 대학생 소개팅 앱 4곳을 App Store 순위·평점과 함께 비교
-- [소개팅 어플 순위 2026](${SITE_URL}/dating-app-ranking/all): 소개팅 어플 순위 2026, 앱 9종 유형별 비교
+- [소개팅 어플 순위](${SITE_URL}/dating-app-ranking): 썸타임·연픽·클럽트웬티·하루야 20대·대학생 소개팅 앱 4곳을 App Store 순위·평점과 함께 비교
+- [20대·전체 소개팅 어플 순위 2026](${SITE_URL}/dating-app-ranking/all): 20대·대학생 소개팅 앱 추천 9종(틴더·위피·글램·스카이피플·정오의데이트·연픽·하루야·클럽트웬티·썸타임) 유형별 비교
 - [대학생 미팅](${SITE_URL}/college-meeting): 2:2 미팅 대신 시간·장소를 먼저 정해 1:1로 만나는 썸타임 약속 안내(올리는 법, 비용, 규칙)
 - [한일 매칭 안내](${SITE_URL}/korea-japan-matching): 일본 대학생·20대 회원과 자동 번역 프로필·편지·채팅으로 만나는 한일 매칭 기능 안내
 - [지인 차단·같은 학교 제외 안내](${SITE_URL}/block-acquaintances): 연락처 해시 기반 지인 차단과 같은 학교·학과 제외 설정 안내
