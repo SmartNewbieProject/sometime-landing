@@ -72,6 +72,7 @@ test("llms.txt drops operational policy/terms notices by title and includes sate
 test("llms-full.txt includes full feature sections and FAQs for GEO ingestion", () => {
   const full = buildLlmsFullTxt({ articles: [], cardNews: [] });
   assert.ok(full.includes("# 주요 서비스 상세 안내 (Full Context)"));
+  assert.ok(full.includes("20대 소개팅 앱"));
   assert.ok(full.includes("https://some-in-univ.com/korea-japan-matching"));
   assert.ok(full.includes("https://some-in-univ.com/block-acquaintances"));
   assert.ok(full.includes("일본어를 못해도 썸타임 한일 매칭을 이용할 수 있나요?"));

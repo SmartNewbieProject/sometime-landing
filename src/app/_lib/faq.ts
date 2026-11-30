@@ -26,7 +26,7 @@ export const FAQ_HUB_GROUPS: FaqGroup[] = [
         id: "who",
         question: "썸타임은 대학생만 이용할 수 있나요?",
         answer:
-          "네. 매칭 등 주요 기능은 학교 인증 절차를 완료한 대학생이 이용할 수 있습니다. 가입·인증 가능 여부는 앱에 표시되는 현재 인증 기준을 확인해 주세요.",
+          "학교·졸업·직장 인증을 완료한 20대 대학(원)생과 졸업생·사회초년생이 이용할 수 있습니다. 정확한 가입·인증 가능 연령과 기준은 앱에 표시되는 현재 인증 기준을 확인해 주세요.",
         relatedHref: "/verification",
         relatedLabel: "학교 인증 방법 보기",
       },
@@ -59,11 +59,11 @@ export const FAQ_HUB_GROUPS: FaqGroup[] = [
       },
       {
         id: "choose",
-        question: "대학생 소개팅 앱은 어떤 기준으로 골라야 하나요?",
+        question: "20대·대학생 소개팅 앱은 어떤 기준으로 골라야 하나요?",
         answer:
-          "학교 인증 여부, 실제 만남 가능한 생활권, 프로필 검수와 신고 대응, 부담 없는 매칭 구조를 함께 확인하는 것이 좋습니다.",
-        relatedHref: "/blog/yeonpick-vs-sometime",
-        relatedLabel: "연픽 vs 썸타임 비교 읽기",
+          "20대·대학생 소개팅 앱은 ① 학교·직장 인증 같은 신원 확인 절차, ② 연락처 지인 차단·같은 학교 제외 같은 노출 방지 기능, ③ 실제 만남 가능한 생활권과 1:1 약속·사진 비공개 등 만나는 방식을 함께 확인하는 것이 좋습니다.",
+        relatedHref: "/dating-app-ranking/all",
+        relatedLabel: "2026 소개팅 어플 9종 비교 보기",
       },
       {
         id: "local",
