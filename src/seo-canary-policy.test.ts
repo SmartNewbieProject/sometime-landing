@@ -22,6 +22,7 @@ test("all indexable public route families are apex canonical", () => {
     "/download",
     "/faq",
     "/korea-japan-matching",
+    "/mbti-compatibility",
     "/press",
     "/privacy/easy",
     "/reviews",
@@ -36,6 +37,8 @@ test("all indexable public route families are apex canonical", () => {
     "/blog/naver-224354328060",
     "/card-news/019fef9b-88cc-7a75-9294-4dbdd9d71d9c",
     "/community/019fef9b-88cc-7a75-9294-4dbdd9d71d9c",
+    "/mbti-compatibility",
+    "/mbti-compatibility/infp",
     "/university/DJU",
     "/privacy/easy/",
   ]) {
