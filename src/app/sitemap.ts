@@ -236,7 +236,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((item) => {
       if (!item.id) return false;
       const lifecycle = getCardNewsLifecycle(item.id);
-      if (lifecycle.canonicalId || lifecycle.intent !== "editorial") return false;
+      if (lifecycle.canonicalId || lifecycle.canonicalPath || lifecycle.intent !== "editorial") return false;
       return !isOperationalNoticeTitle(item.title);
     })
     .map((item) => ({

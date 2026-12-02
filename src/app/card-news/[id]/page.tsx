@@ -64,6 +64,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function CardNewsDetailPage({ params }: PageProps) {
   const { id } = await params;
   const lifecycle = getCardNewsLifecycle(id);
+  if (lifecycle.canonicalPath) permanentRedirect(lifecycle.canonicalPath);
   if (lifecycle.canonicalId) permanentRedirect(`/card-news/${lifecycle.canonicalId}`);
   const sourceItem = await getCardNews(id);
   if (!sourceItem) notFound();

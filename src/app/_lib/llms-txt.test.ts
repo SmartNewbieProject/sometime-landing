@@ -45,11 +45,17 @@ test("llms.txt keeps editorial card-news and drops notices, campaigns and duplic
       card("01a0122f-ad89-7163-b359-4c4e49ae3ba0"), // notice
       card("01a06231-88c0-78c6-845c-f1806bb15ebb"), // campaign
       card("518873ef-fe1e-4f6c-994c-f1b542544a82"), // duplicate of a canonical record
+      card("019e0c3c-2078-759d-93d7-0c09f76e36e2"), // redirected to /blog/sogaeting-reply-gap
     ],
   });
 
   assert.ok(text.includes("/card-news/editorial-id"));
-  assert.ok(!text.includes("01a0122f") && !text.includes("01a06231") && !text.includes("518873ef"));
+  assert.ok(
+    !text.includes("01a0122f") &&
+      !text.includes("01a06231") &&
+      !text.includes("518873ef") &&
+      !text.includes("019e0c3c"),
+  );
 });
 
 test("llms.txt drops operational policy/terms notices by title and includes satellite hubs", () => {

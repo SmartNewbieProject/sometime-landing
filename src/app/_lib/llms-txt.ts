@@ -100,6 +100,7 @@ export function buildLlmsTxt(input: {
         item.publishedAt &&
         lifecycle.intent === "editorial" &&
         !lifecycle.canonicalId &&
+        !lifecycle.canonicalPath &&
         !isOperationalNoticeTitle(item.title)
       );
     })

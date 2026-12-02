@@ -15,8 +15,10 @@ export type PublicContentScopeReview = {
 export type PublicContentLifecycle = {
   intent: PublicContentIntent;
   archive?: PublicContentArchive;
-  /** Another source record is authoritative for this duplicate. */
+  /** Another card-news record is authoritative for this duplicate. */
   canonicalId?: string;
+  /** A canonical site path (e.g. /blog/<slug>) supersedes this card-news record. */
+  canonicalPath?: string;
   /** Resolved public-scope review with its reversible local repair artifact. */
   scopeReview?: PublicContentScopeReview;
 };
@@ -50,6 +52,12 @@ const LIFECYCLE_BY_CARD_NEWS_ID = {
   "518873ef-fe1e-4f6c-994c-f1b542544a82": {
     intent: "editorial",
     canonicalId: "019fef4b-e4d8-7f40-aa12-00d7fb0b649f",
+  },
+  // GSC 28d cannibalization consolidation: /blog/sogaeting-reply-gap (pos 6.8, CTR 5.94%)
+  // supersedes this earlier card-news (pos 10.0, CTR 2.55%) on "소개팅 연락 텀".
+  "019e0c3c-2078-759d-93d7-0c09f76e36e2": {
+    intent: "editorial",
+    canonicalPath: "/blog/sogaeting-reply-gap",
   },
   // Records stay public; only approved strategic blocks are locally removed.
   "019cad1b-7df2-7fae-a002-74ac08e16fce": {
