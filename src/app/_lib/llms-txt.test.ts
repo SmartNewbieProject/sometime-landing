@@ -63,6 +63,7 @@ test("llms.txt drops operational policy/terms notices by title and includes sate
 
   assert.ok(!text.includes("policy-1"));
   assert.ok(text.includes("/card-news/editorial-2"));
+  assert.ok(text.includes("https://some-in-univ.com/smartnewb"));
   assert.ok(text.includes("https://some-in-univ.com/rotation"));
   assert.ok(text.includes("https://some-in-univ.com/sajuniv"));
   assert.ok(text.includes("https://some-in-univ.com/feed.xml"));
@@ -77,4 +78,5 @@ test("llms-full.txt includes full feature sections and FAQs for GEO ingestion", 
   assert.ok(full.includes("https://some-in-univ.com/block-acquaintances"));
   assert.ok(full.includes("일본어를 못해도 썸타임 한일 매칭을 이용할 수 있나요?"));
   assert.ok(full.includes("지인 차단을 쓰면 내 연락처가 서버에 그대로 저장되나요?"));
+  assert.ok(full.includes("## 자주 묻는 질문 (https://some-in-univ.com/faq)"));
 });

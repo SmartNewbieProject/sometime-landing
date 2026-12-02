@@ -1,3 +1,4 @@
+import { allFaqItems } from "./faq";
 import { getCardNewsLifecycle } from "./public-content-lifecycle";
 import { blogArticleUrl, SITE_URL } from "./public-content";
 import type { CardNews, SometimeArticleListItem } from "./public-content";
@@ -28,6 +29,7 @@ const HEADER = `# 썸타임
 ## 서비스 안내
 
 - [썸타임이란](${SITE_URL}/about): 서비스 소개, 이용 흐름, 운영사 정보, 인증 현황
+- [스마트뉴비 공식 개발자 페이지](${SITE_URL}/smartnewb): 썸타임 개발사 스마트뉴비 공식 허브 — 서비스 라인업, 신뢰·안전 원칙, 스토어 평점 및 핵심 가이드 모음
 - [자주 묻는 질문](${SITE_URL}/faq): 이용 대상, 학교 인증, 요금, 사진 공개, 신고·차단
 - [소개팅 어플 순위](${SITE_URL}/dating-app-ranking): 썸타임·연픽·클럽트웬티·하루야 20대·대학생 소개팅 앱 4곳을 App Store 순위·평점과 함께 비교
 - [20대·전체 소개팅 어플 순위 2026](${SITE_URL}/dating-app-ranking/all): 20대·대학생 소개팅 앱 추천 9종(틴더·위피·글램·스카이피플·정오의데이트·연픽·하루야·클럽트웬티·썸타임) 유형별 비교
@@ -157,5 +159,11 @@ export function buildLlmsFullTxt(input: {
     renderInfoPageSection("/verification", VERIFICATION_PAGE),
     renderInfoPageSection("/privacy/easy", PRIVACY_EASY_PAGE),
   ];
-  return `${base}\n---\n\n# 주요 서비스 상세 안내 (Full Context)\n\n${fullPages.join("\n")}`;
+  const faqSection = [
+    `## 자주 묻는 질문 (${SITE_URL}/faq)`,
+    "",
+    ...allFaqItems().map((item) => `- **Q. ${oneLine(item.question)}** ${oneLine(item.answer)}`),
+    "",
+  ].join("\n");
+  return `${base}\n---\n\n# 주요 서비스 상세 안내 (Full Context)\n\n${fullPages.join("\n")}\n${faqSection}`;
 }
