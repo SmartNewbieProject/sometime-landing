@@ -16,6 +16,7 @@ export const STATIC_SITEMAP_LASTMOD = {
   "/community-guidelines": "2026-09-08T00:00:00+09:00",
   "/press": "2026-09-08T00:00:00+09:00",
   "/about": "2026-11-30T00:00:00+09:00",
+  "/smartnewb": "2026-12-02T00:00:00+09:00",
   "/korea-japan-matching": "2026-11-22T00:00:00+09:00",
   "/block-acquaintances": "2026-11-23T00:00:00+09:00",
   "/reviews": "2026-11-23T00:00:00+09:00",
