@@ -29,9 +29,9 @@ import { STATIC_SITEMAP_LASTMOD } from "../_lib/sitemap-helpers";
 import { MbtiCompatInteractive } from "./MbtiCompatInteractive";
 
 const PATH = "/mbti-compatibility";
-const PAGE_TITLE = "MBTI 궁합표 16×16 전체 정리 — 연애 찰떡궁합·4축 해석 | 썸타임";
+const PAGE_TITLE = "MBTI 궁합표 16유형 전체 보기와 두 사람의 연애 궁합 비교";
 const PAGE_DESCRIPTION =
-  "MBTI 궁합표 16×16 전체 조합을 찰떡·잘 맞아요·알아가는 재미 3단계로 정리했어요. 내 MBTI와 상대 유형을 고르면 연애 궁합과 에너지·정보·결정·생활 4축 해석을 바로 확인할 수 있어요.";
+  "MBTI 궁합표에서 나와 상대의 유형을 골라 보세요. 16가지 유형의 연애 스타일을 한눈에 보고, 두 사람이 잘 맞는 점과 서로 맞춰 갈 점을 확인할 수 있어요.";
 
 export const revalidate = 86400;
 
@@ -113,15 +113,15 @@ export default function MbtiCompatibilityHubPage() {
           16×16 연애 궁합 가이드
         </span>
         <h1 className="mt-3 font-wantedSans text-3xl font-black tracking-tight text-[#191F28] sm:text-4xl">
-          MBTI 궁합표 &amp; 연애 궁합 비교
+          MBTI 궁합표로 두 사람의 연애 궁합 비교하기
         </h1>
         <p className={`mt-4 ${READING_BODY}`}>
-          MBTI 연애 궁합은 16개 유형의 256가지 조합을{" "}
-          <strong className="text-[#191F28]">
-            찰떡(17개 대칭 천생연분 쌍) · 잘 맞아요 · 알아가는 재미
-          </strong>{" "}
-          3단계로 나눠 볼 수 있어요. 두 유형을 선택해 조합 일러스트와 4축(에너지·정보·결정·생활) 해석을 바로 확인해 보세요.
+          내 MBTI와 상대의 MBTI를 고르면 두 사람이 잘 맞는 점과 서로 맞춰 갈 점을 볼 수 있어요.
+          궁합은 대화를 시작할 때 가볍게 참고해 주세요.
         </p>
+        <a href="#mbti-matrix-heading" className="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-[#191F28] underline underline-offset-4">
+          16유형 전체 궁합표 바로 보기
+        </a>
 
         <MbtiCompatInteractive initialMe="ENFP" initialPartner="INFJ" />
 
@@ -131,7 +131,7 @@ export default function MbtiCompatibilityHubPage() {
             MBTI 16×16 전체 궁합표
           </h2>
           <p className="mt-2 text-sm leading-6 text-[#4E5968]">
-            칸을 누르면 해당 두 유형의 상세 궁합 해석과 일러스트 페이지로 이동해요. (기준: 썸타임 앱 단일 궁합 규칙 · 대칭 16×16)
+            왼쪽에서 내 유형을, 위에서 상대 유형을 찾아보세요. 두 유형이 만나는 칸을 누르면 자세한 설명과 그림이 나와요.
           </p>
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#191F28] px-3 py-1 font-bold text-white">

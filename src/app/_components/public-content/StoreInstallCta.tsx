@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import type { ContentStoreCtaCopy } from "@/app/_lib/content-store-cta";
 import { openStoreCtaInNewTab } from "@/app/_lib/store-cta-tracking";
 import { buildStoreUrl, type Store, type StoreCtaSurface } from "@/app/_lib/store-links";
 
@@ -10,6 +11,7 @@ type Props = {
   contentKey?: string;
   heading?: string;
   description?: string;
+  action?: ContentStoreCtaCopy["action"];
   compact?: boolean;
   /** 모바일 하단 1-tap 스토어 고정 바 노출 여부. */
   showMobileSticky?: boolean;
@@ -49,6 +51,7 @@ export function StoreInstallCta({
   contentKey,
   heading = "공식 스토어에서 썸타임을 시작하세요",
   description = "학교 인증 대학생 소개팅 앱 썸타임을 iPhone과 Android에서 무료로 설치할 수 있어요.",
+  action,
   compact = false,
   showMobileSticky = false,
 }: Props) {
@@ -65,6 +68,11 @@ export function StoreInstallCta({
         <p className="text-[12px] font-bold tracking-[0.14em] text-[#4E5968]">OFFICIAL APP</p>
         <h2 id={`store-cta-${surface}`} className="mt-2 text-[22px] font-black leading-[1.35] text-[#191F28] sm:text-[26px]">{heading}</h2>
         <p className={compact ? "mt-2 text-[15px] font-medium leading-6 text-[#4E5968]" : "mx-auto mt-3 max-w-xl text-[15px] font-medium leading-6 text-[#4E5968]"}>{description}</p>
+        {action && (
+          <a href={action.href} className="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-[#191F28] underline underline-offset-4">
+            {action.label}
+          </a>
+        )}
         <div className={compact ? "mt-5 flex flex-col flex-wrap items-start gap-3 min-[390px]:flex-row min-[390px]:items-center" : "mt-6 flex flex-col flex-wrap items-center justify-center gap-3 min-[390px]:flex-row"}>
           <StoreBadge store="ios" surface={surface} contentKey={contentKey} />
           <StoreBadge store="android" surface={surface} contentKey={contentKey} />

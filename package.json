@@ -9,7 +9,7 @@
     "lint": "next lint",
     "seo:public-smoke": "node scripts/seo-public-smoke.mjs",
     "test:store-links": "tsx --test src/app/_lib/store-links.test.ts src/app/_lib/store-cta-tracking.test.ts src/app/_lib/content-store-cta.test.ts",
-    "test:public-web": "tsx --test src/app/_lib/*.test.ts src/seo-canary-policy.test.ts",
+    "test:public-web": "NODE_ENV=test tsx --tsconfig tsconfig.tests.json --test src/app/_lib/*.test.ts src/app/_lib/*.test.tsx src/seo-canary-policy.test.ts",
     "test:assets": "bun test scripts/download-assets.test.mjs",
     "import-csv": "tsx scripts/importCsvToSupabase.ts"
   },

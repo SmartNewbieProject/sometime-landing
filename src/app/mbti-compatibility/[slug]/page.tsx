@@ -36,6 +36,8 @@ import { MbtiCompatInteractive } from "../MbtiCompatInteractive";
 
 export const revalidate = 86400;
 
+const PUBLISHED_DATE = "2026-12-01";
+
 export function generateStaticParams() {
   return MBTI_TYPES.map((type) => ({ slug: type.toLowerCase() }));
 }
@@ -117,7 +119,7 @@ function TypeDetailView({ type }: { type: MbtiType }) {
             title: pageTitle,
             description: pageDescription,
             path,
-            publishedTime: dateModified,
+            publishedTime: PUBLISHED_DATE,
             modifiedTime: dateModified,
             image: pairIllustration(type, perfectList[0]).url,
           }),
@@ -337,7 +339,7 @@ function PairDetailView({ a, b, canonicalSlug }: { a: MbtiType; b: MbtiType; can
             title: pageTitle,
             description: pageDescription,
             path,
-            publishedTime: dateModified,
+            publishedTime: PUBLISHED_DATE,
             modifiedTime: dateModified,
             image: illus.url,
           }),

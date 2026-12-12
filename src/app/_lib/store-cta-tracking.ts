@@ -141,7 +141,8 @@ export function trackStoreCtaClick(input: {
     validClickId(clickUrl.searchParams.get("attribution_id")) ??
     getOrCreateLandingAttributionId() ??
     createUuidV7();
-  const touchId = validClickId(clickUrl.searchParams.get("touch_id")) ?? createUuidV7();
+  // The anchor retains its previous href. Each new click needs its own touch.
+  const touchId = createUuidV7();
 
   const attributedClickUrl = new URL(
     appendStoreClickIds({ href: clickUrl.toString(), store, attributionId, touchId }),

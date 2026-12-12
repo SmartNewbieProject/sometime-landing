@@ -141,6 +141,17 @@ test("store clicks separate inbound campaign and outbound placement with a canon
   assert.equal(url.searchParams.get("touch_id"), properties?.touch_id);
   assert.equal(url.hostname, "api.some-in-univ.com");
   assert.equal(url.pathname, "/go/store-ios");
+
+  const anchor = { href: destination };
+  openStoreCtaInNewTab({ currentTarget: anchor, preventDefault: () => {} }, {
+    store: "ios",
+    surface: "landing_download_hub",
+  });
+  const repeat = new URL(anchor.href);
+  assert.equal(repeat.searchParams.get("attribution_id"), properties?.attribution_id);
+  assert.notEqual(repeat.searchParams.get("touch_id"), properties?.touch_id);
+  assert.equal(repeat.searchParams.get("touch_id"), track.mock.calls[1].arguments[1]?.touch_id);
+  assert.equal(repeat.searchParams.get("utm_content"), url.searchParams.get("utm_content"));
 });
 
 test("native anchor navigation is preserved while click identifiers are appended", (t) => {

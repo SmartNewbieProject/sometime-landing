@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import CardNewsPage, { generateMetadata } from "../card-news/[id]/page";
 import CommunityPage from "../community/[id]/page";
-import BlogPage from "../blog/[slug]/page";
+import MbtiHub, { metadata as mbtiMetadata } from "../mbti-compatibility/page";
+import BlogPage, { generateMetadata as blogMetadata } from "../blog/[slug]/page";
 import { NAVER_TABLE_RECOVERIES } from "./naver-table-recovery";
 import { ContentMedia } from "../_components/public-content/ContentMedia";
 
@@ -39,7 +40,7 @@ test("actual detail pages retain all source blocks, archive dates and uncropped 
   const requests: string[] = [];
   t.mock.method(globalThis, "fetch", async (input: string | URL | Request) => {
     requests.push(String(input));
-    return new Response(JSON.stringify(payload), { headers: { "Content-Type": "application/json" } });
+    return Response.json(String(input).includes("/sometime-articles?limit=") ? { items: [] } : payload);
   });
 
   payload = {
@@ -61,7 +62,7 @@ test("actual detail pages retain all source blocks, archive dates and uncropped 
   payload = { id: "019fef4b-e4d8-7f40-aa12-00d7fb0b649f", title: "TITLE_SENTINEL", body: "BODY_SENTINEL" };
   const metadata = await generateMetadata({ params: Promise.resolve({ id: "518873ef-fe1e-4f6c-994c-f1b542544a82" }) });
   assert.ok(String(metadata.alternates?.canonical).endsWith(`/card-news/${payload.id}`));
-  assert.ok(requests.at(-1)?.endsWith(`/card-news/${payload.id}`));
+  assert.ok(new URL(requests.at(-1)!).pathname.endsWith(`/card-news/${payload.id}`));
 
   payload = { id: "COMMUNITY_SENTINEL", title: "TITLE_SENTINEL", content: "BODY_SENTINEL", publishedAt: null, images: [{ imageUrl: "https://example.test/portrait.png" }] };
   const community = renderDetail(await CommunityPage({ params: Promise.resolve({ id: String(payload.id) }) }));
@@ -75,4 +76,48 @@ test("actual detail pages retain all source blocks, archive dates and uncropped 
   assert.ok(blog.includes("<table>"));
   assert.ok(blog.includes("TAIL_SENTINEL"));
   assert.ok(!blog.includes("<time"));
+});
+
+test("guide actions follow the slug, preserve store attribution, and use editorial metadata", async (t) => {
+  for (const [slug, expected] of [
+    ["gwating-guide", "과팅에 나갈 친구"],
+    ["yeonpick-vs-sometime", 'href="/block-acquaintances#block-faq"'],
+    ["sogaeting-question-list", "첫 대화의 힌트"],
+    ["blind-date-aepteo-guide", "두 번째 만남"],
+    ["sogaeting-no-contact", "먼저 좋아요"],
+    ["sogaeting-reply-gap", "먼저 좋아요"],
+    ["college-rotation-blind-date", 'href="/rotation/schedule"'],
+    ["rotation-sogaeting", 'href="/rotation/schedule"'],
+  ]) {
+    const article = {
+      id: "blog", slug, title: "대학생 소개팅 앱 추천", category: "tips", content: "본문",
+      seo: { metaTitle: "편집 제목", metaDescription: "편집 설명" },
+    };
+    const mock = t.mock.method(globalThis, "fetch", async (input: string | URL | Request) =>
+      Response.json(String(input).includes("?limit=") ? { items: [] } : article));
+    const params = Promise.resolve({ slug });
+    const html = renderDetail(await BlogPage({ params }));
+    assert.ok(html.includes(expected), slug);
+    assert.equal((html.match(/data-cta-intent=/g) ?? []).length, 1);
+    assert.equal((html.match(/data-mobile-store-sticky=/g) ?? []).length, 1);
+    for (const surface of ["detail", "sticky"]) {
+      assert.ok(html.includes(`utm_content=landing_content_${surface}%3Ablog-${slug}`), slug);
+    }
+    if (slug !== "sogaeting-no-contact") {
+      const metadata = await blogMetadata({ params });
+      assert.equal(metadata.title, article.seo.metaTitle);
+      assert.equal(metadata.description, article.seo.metaDescription);
+    }
+    mock.mock.restore();
+  }
+});
+
+test("MBTI hub links to the server-rendered table and the two-type picker", () => {
+  const html = renderDetail(<MbtiHub />);
+  assert.match(String(mbtiMetadata.title), /^MBTI 궁합표/);
+  for (const id of ["mbti-matrix-heading", "mbti-interactive-heading"]) {
+    assert.ok(html.includes(`href="#${id}"`));
+    assert.ok(html.includes(`id="${id}"`));
+  }
+  assert.ok(html.includes("utm_content=landing_content_detail%3Ambti-compatibility-hub"));
 });
