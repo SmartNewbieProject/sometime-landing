@@ -79,6 +79,14 @@ export const FAQ_HUB_GROUPS: FaqGroup[] = [
     description: "마음이 편해야 대화도 편해집니다.",
     items: [
       {
+        id: "block",
+        question: "지인 차단 소개팅 앱을 고를 때 어떤 기능을 확인해야 하나요?",
+        answer:
+          "전화번호 연락처 차단만으로는 번호가 저장되지 않은 같은 학교 동기나 직장 동료를 피하기 어렵습니다. 썸타임은 연락처 해시 기반 지인 차단에 더해 같은 학교 전체 제외, 같은 학과 단위 제외, 1:1 약속 같은 학교 자동 비노출까지 함께 제공하며 캐릭터 프로필 시작과 앱 캡처 차단·사진 워터마크로 노출 부담을 줄입니다.",
+        relatedHref: "/block-acquaintances",
+        relatedLabel: "지인 차단 소개팅 앱 7곳 비교 보기",
+      },
+      {
         id: "photo",
         question: "사진은 언제 공개되나요?",
         answer:

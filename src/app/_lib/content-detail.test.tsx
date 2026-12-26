@@ -6,6 +6,9 @@ import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.share
 import CardNewsPage, { generateMetadata } from "../card-news/[id]/page";
 import CommunityPage from "../community/[id]/page";
 import MbtiHub, { metadata as mbtiMetadata } from "../mbti-compatibility/page";
+import BlockAcquaintancesPage, {
+  metadata as blockMetadata,
+} from "../block-acquaintances/page";
 import BlogPage, { generateMetadata as blogMetadata } from "../blog/[slug]/page";
 import { NAVER_TABLE_RECOVERIES } from "./naver-table-recovery";
 import { ContentMedia } from "../_components/public-content/ContentMedia";
@@ -120,4 +123,59 @@ test("MBTI hub links to the server-rendered table and the two-type picker", () =
     assert.ok(html.includes(`id="${id}"`));
   }
   assert.ok(html.includes("utm_content=landing_content_detail%3Ambti-compatibility-hub"));
+});
+
+test("block-acquaintances renders direct answer, 7-app comparison table, comparison links, and FAQPage schema", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => Response.json({}, { status: 404 }));
+  const { isValidElement, cloneElement } = await import("react");
+  async function resolveAsync(node: unknown): Promise<unknown> {
+    if (Array.isArray(node)) return Promise.all(node.map(resolveAsync));
+    if (!isValidElement(node)) return node;
+    if (
+      typeof node.type === "function" &&
+      node.type.constructor?.name === "AsyncFunction"
+    ) {
+      const rendered = await (node.type as (props: unknown) => Promise<unknown>)(node.props);
+      return resolveAsync(rendered);
+    }
+    const props = node.props as { children?: unknown };
+    if (props && "children" in props) {
+      const children = await resolveAsync(props.children);
+      return Array.isArray(children)
+        ? cloneElement(node, undefined, ...(children as ReactNode[]))
+        : cloneElement(node, undefined, children as ReactNode);
+    }
+    return node;
+  }
+
+  const resolved = (await resolveAsync(BlockAcquaintancesPage())) as ReactNode;
+  const html = renderDetail(resolved);
+  const titleText =
+    typeof blockMetadata.title === "string"
+      ? blockMetadata.title
+      : (blockMetadata.title as { absolute?: string })?.absolute ?? "";
+  assert.match(titleText, /지인 차단 소개팅 앱 추천/);
+  assert.ok(html.includes('id="block-comparison"'));
+  assert.ok(html.includes('id="block-faq"'));
+  assert.ok(html.includes('"@type":"FAQPage"'));
+  for (const appName of [
+    "썸타임 (Sometime)",
+    "클럽트웬티",
+    "블릿 (Bleet)",
+    "스카이피플",
+    "글램 (GLAM)",
+    "틴더 (Tinder)",
+    "위피 (WIPPY)",
+  ]) {
+    assert.ok(html.includes(appName), `missing ${appName}`);
+  }
+  for (const href of [
+    'href="/dating-app-ranking/all"',
+    'href="/blog/tinder-vs-sometime"',
+    'href="/blog/glam-vs-sometime"',
+    'href="/blog/bullet-vs-sometime"',
+    'href="/blog/skypeople-vs-sometime"',
+  ]) {
+    assert.ok(html.includes(href), `missing link ${href}`);
+  }
 });
