@@ -6,6 +6,7 @@ import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.share
 import CardNewsPage, { generateMetadata } from "../card-news/[id]/page";
 import CommunityPage from "../community/[id]/page";
 import MbtiHub, { metadata as mbtiMetadata } from "../mbti-compatibility/page";
+import MbtiSlugPage from "../mbti-compatibility/[slug]/page";
 import BlockAcquaintancesPage, {
   metadata as blockMetadata,
 } from "../block-acquaintances/page";
@@ -116,14 +117,44 @@ test("guide actions follow the slug, preserve store attribution, and use editori
   }
 });
 
-test("MBTI hub links to the server-rendered table and the two-type picker", () => {
+test("MBTI hub links to the server-rendered table, two-type picker, interactive result CTA, and money guides", () => {
   const html = renderDetail(<MbtiHub />);
   assert.match(String(mbtiMetadata.title), /^MBTI 궁합표/);
+  assert.ok(String(mbtiMetadata.title).includes("2026"));
   for (const id of ["mbti-matrix-heading", "mbti-interactive-heading"]) {
     assert.ok(html.includes(`href="#${id}"`));
     assert.ok(html.includes(`id="${id}"`));
   }
+  assert.ok(html.includes('data-mbti-result-cta="interactive"'));
+  assert.ok(html.includes("utm_content=landing_content_detail%3Ambti-interactive-enfp-infj"));
   assert.ok(html.includes("utm_content=landing_content_detail%3Ambti-compatibility-hub"));
+  for (const href of [
+    'href="/dating-app-ranking/all"',
+    'href="/block-acquaintances"',
+    'href="/sajuniv"',
+  ]) {
+    assert.ok(html.includes(href), `missing hub cross-link ${href}`);
+  }
+});
+
+test("MBTI type and pair pages render result-context 1-tap OneLink CTA and money-page cross-links", async () => {
+  const typeHtml = renderDetail(
+    await MbtiSlugPage({ params: Promise.resolve({ slug: "infp" }) }),
+  );
+  assert.ok(typeHtml.includes('data-mbti-result-cta="type"'));
+  assert.ok(typeHtml.includes("utm_content=landing_content_detail%3Ambti-type-result-infp"));
+  assert.ok(typeHtml.includes('href="/block-acquaintances"'));
+  assert.ok(typeHtml.includes('href="/sajuniv"'));
+  assert.ok(typeHtml.includes('href="/dating-app-ranking/all"'));
+
+  const pairHtml = renderDetail(
+    await MbtiSlugPage({ params: Promise.resolve({ slug: "enfp-infj" }) }),
+  );
+  assert.ok(pairHtml.includes('data-mbti-result-cta="pair"'));
+  assert.ok(pairHtml.includes("utm_content=landing_content_detail%3Ambti-pair-result-enfp-infj"));
+  assert.ok(pairHtml.includes('href="/block-acquaintances"'));
+  assert.ok(pairHtml.includes('href="/sajuniv"'));
+  assert.ok(pairHtml.includes('href="/dating-app-ranking/all"'));
 });
 
 test("block-acquaintances renders direct answer, 7-app comparison table, comparison links, and FAQPage schema", async (t) => {

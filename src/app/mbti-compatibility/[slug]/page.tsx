@@ -33,6 +33,36 @@ import {
 } from "../../_lib/seo";
 import { STATIC_SITEMAP_LASTMOD } from "../../_lib/sitemap-helpers";
 import { MbtiCompatInteractive } from "../MbtiCompatInteractive";
+import { MbtiResultStoreBar } from "../MbtiResultStoreBar";
+
+const RELATED_MONEY_LINKS = [
+  { href: "/dating-app-ranking/all", label: "2026 소개팅 어플 9종 비교" },
+  { href: "/block-acquaintances", label: "소개팅 앱 지인 차단·같은 학교 제외 비교" },
+  { href: "/sajuniv", label: "사주대학 — 무료 연애 사주 풀이" },
+  { href: "/dating-lab/reply-gap-check", label: "소개팅 연락 텀 자가진단" },
+] as const;
+
+function MbtiRelatedGuidesSection({ headingId }: { headingId: string }) {
+  return (
+    <section aria-labelledby={headingId} className="mt-10 border-t border-[#E5E8EB] pt-8">
+      <h2 id={headingId} className="text-base font-extrabold text-[#191F28]">
+        함께 보면 좋은 소개팅·연애 가이드
+      </h2>
+      <ul className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+        {RELATED_MONEY_LINKS.map((item) => (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              className="inline-flex rounded-xl border border-[#E5E8EB] bg-[#F8F9FA] px-3.5 py-2 text-[#191F28] hover:bg-[#F2F4F6]"
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export const revalidate = 86400;
 
@@ -213,6 +243,14 @@ function TypeDetailView({ type }: { type: MbtiType }) {
               );
             })}
           </div>
+          <div className="mt-6">
+            <MbtiResultStoreBar
+              placement="type"
+              contentKey={`mbti-type-result-${type.toLowerCase()}`}
+              heading={`${type}와 찰떡인 ${perfectList.slice(0, 2).join("·")} 대학생 만나보기`}
+              description="학교 인증과 같은 학과 제외 기능으로 지인 걱정 없이 캠퍼스 소개팅을 시작할 수 있어요."
+            />
+          </div>
         </section>
 
         {/* 16-type full breakdown table */}
@@ -314,6 +352,8 @@ function TypeDetailView({ type }: { type: MbtiType }) {
             ))}
           </div>
         </section>
+
+        <MbtiRelatedGuidesSection headingId="type-related-guides-heading" />
       </article>
     </ContentShell>
   );
@@ -431,6 +471,14 @@ function PairDetailView({ a, b, canonicalSlug }: { a: MbtiType; b: MbtiType; can
               </div>
             ))}
           </div>
+          <div className="mt-6">
+            <MbtiResultStoreBar
+              placement="pair"
+              contentKey={`mbti-pair-result-${canonicalSlug}`}
+              heading={`${a} × ${b} 연애 궁합, 실제 캠퍼스 소개팅에서 만나볼까요?`}
+              description="학교 인증과 관심사 프로필을 보고 대화가 통하는 대학생에게 먼저 인사를 건네 보세요."
+            />
+          </div>
         </section>
 
         {/* Side-by-side comparison table */}
@@ -517,6 +565,8 @@ function PairDetailView({ a, b, canonicalSlug }: { a: MbtiType; b: MbtiType; can
             ))}
           </dl>
         </section>
+
+        <MbtiRelatedGuidesSection headingId="pair-related-guides-heading" />
       </article>
     </ContentShell>
   );
