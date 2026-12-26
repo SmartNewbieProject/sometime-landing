@@ -5,9 +5,12 @@ export const UNIVERSITY_REGION_LABELS: Record<string, string> = {
   CJU: "청주시",
   DGU: "대구광역시",
   DJN: "대전광역시",
+  GWJ: "광주광역시",
   ICN: "인천광역시",
   KYG: "경기도",
+  PHG: "포항시",
   SEL: "서울특별시",
+  ULS: "울산광역시",
 };
 
 // 같은 학교명이 지역별 별도 코드(캠퍼스)로 등록돼 있고 canonical 별칭으로 합쳐지지 않은 쌍.

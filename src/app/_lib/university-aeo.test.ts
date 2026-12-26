@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   buildUniversityCampusLinks,
   buildUniversityFaqs,
+  buildUniversityRegionalContext,
   buildUniversityRelatedLinks,
   UNIVERSITY_PROOF_FACTS,
 } from "./university-aeo";
@@ -14,10 +15,50 @@ test("buildUniversityCampusLinks maps flagship university codes to canonical som
   assert.equal(kaist[1].href, "https://some-in-univ.com/campus/kaist");
   assert.equal(kaist[0].external, true);
 
+  const pnu = buildUniversityCampusLinks({ code: "PNU", displayName: "부산대학교", region: "BSN" });
+  assert.equal(pnu.length, 3);
+  assert.equal(pnu[0].href, "https://some-in-univ.com/campus/pnu/meal");
+  assert.equal(pnu[1].href, "https://some-in-univ.com/campus/pnu");
+  assert.equal(pnu[2].href, "https://some-in-univ.com/campus/region/busan");
+
+  const missingWithRegion = buildUniversityCampusLinks({
+    code: "KYGDKU",
+    displayName: "단국대학교(경기도)",
+    region: "KYG",
+  });
+  assert.equal(missingWithRegion.length, 2);
+  assert.equal(missingWithRegion[0].href, "https://some-in-univ.com/campus/region/gyeonggi");
+  assert.equal(missingWithRegion[1].href, "https://some-in-univ.com/campus");
+
   const other = buildUniversityCampusLinks({ code: "UNKNOWN", displayName: "테스트대학교" });
   assert.equal(other.length, 1);
   assert.equal(other[0].href, "https://some-in-univ.com/campus");
   assert.equal(other[0].external, true);
+});
+
+test("buildUniversityRegionalContext provides region-specific dating context for Busan and major metros", () => {
+  const busan = buildUniversityRegionalContext({
+    displayName: "부산대학교",
+    region: "BSN",
+    regionLabel: "부산광역시",
+  });
+  assert.equal(busan.shortRegion, "부산");
+  assert.match(busan.heading, /부산 대학생 소개팅/);
+  assert.ok(busan.keywords.includes("부산 대학생 소개팅 앱 추천"));
+  assert.equal(busan.highlights.length, 4);
+
+  for (const [region, shortRegion] of [
+    ["SEL", "서울"],
+    ["KYG", "경기"],
+    ["ICN", "인천"],
+    ["DJN", "대전"],
+    ["DGU", "대구"],
+    ["GWJ", "광주"],
+  ] as const) {
+    const ctx = buildUniversityRegionalContext({ displayName: "테스트대", region });
+    assert.equal(ctx.shortRegion, shortRegion);
+    assert.ok(ctx.highlights.length >= 4);
+  }
 });
 
 test("buildUniversityFaqs includes 5 tailored FAQs including no-score-cut and regional matching", () => {
@@ -29,13 +70,23 @@ test("buildUniversityFaqs includes 5 tailored FAQs including no-score-cut and re
   assert.equal(djnFaqs.length, 5);
   assert.match(djnFaqs[2].question, /외모 점수 심사/);
   assert.match(djnFaqs[3].answer, /대전 지역 오프라인 로테이션 소개팅/);
+
+  const bsnFaqs = buildUniversityFaqs({
+    displayName: "부산대학교",
+    region: "BSN",
+    regionLabel: "부산광역시",
+  });
+  assert.equal(bsnFaqs.length, 5);
+  assert.match(bsnFaqs[3].answer, /부산광역시/);
 });
 
 test("buildUniversityRelatedLinks links new AEO comparison and regional guide articles", () => {
   const regional = buildUniversityRelatedLinks({ region: "BSN" });
+  assert.ok(regional.some((l) => l.href === "/dating-app-ranking/all"));
   assert.ok(regional.some((l) => l.href === "/blog/wippy-vs-sometime"));
   assert.ok(regional.some((l) => l.href === "/blog/amanda-vs-sometime"));
   assert.ok(regional.some((l) => l.href === "/blog/regional-univ-dating-app-guide"));
+  assert.ok(regional.some((l) => l.href === "/dating-lab/reply-gap-check"));
 
   assert.equal(UNIVERSITY_PROOF_FACTS.length, 4);
 });

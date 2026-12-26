@@ -9,6 +9,15 @@ export type UniversityLinkItem = {
   external?: boolean;
 };
 
+export type UniversityRegionalContext = {
+  shortRegion: string;
+  heading: string;
+  summary: string;
+  highlights: string[];
+  metaTitleSuffix: string;
+  keywords: string[];
+};
+
 export const UNIVERSITY_PROOF_FACTS = [
   { label: "학교 인증", value: "학교 이메일 또는 학생증·재학·졸업증명서" },
   { label: "지인 차단", value: "연락처 해시 차단 + 같은 학교·같은 학과 제외" },
@@ -20,6 +29,7 @@ export const UNIVERSITY_PROOF_FACTS = [
 // /campus/* 는 Vercel rewrite 로 별도 앱이 서빙하므로 external: true(일반 <a>)를 유지한다.
 const CAMPUS_HUB_BASE = "https://some-in-univ.com";
 
+// 2026-12-27 실응답(HTTP 200) 확인 완료된 /campus/[slug] 및 /campus/[slug]/meal 매핑
 const CAMPUS_SEO_SLUG_BY_CODE: Record<string, string> = {
   HBU: "hanbat-university",
   CNU: "chungnam-national-university",
@@ -38,27 +48,69 @@ const CAMPUS_SEO_SLUG_BY_CODE: Record<string, string> = {
   SELDGU: "dongguk-university",
   SELYSN: "yonsei-university",
   SELSTU: "seoultech",
+  PNU: "pnu",
+  SELKHU: "selkhu",
+  SELKKU: "selkku",
+  SELHIU: "selhiu",
+  SELUOS: "seluos",
+  SELSGU: "selsgu",
+  SELEWU: "selewu",
+  SELSMW: "selsmw",
+  SELSJU: "selsju",
+  SELHFS: "selhfs",
+  KYGAJU: "kygaju",
+  KYGGCU: "kyggcu",
+  ICNINHA: "icninha",
+  ICNINU: "icninu",
+  PHGPOSTECH: "phgpostech",
+  DGDGIST: "dgdgist",
+  GWJGIST: "gwjgist",
+};
+
+const CAMPUS_REGION_SLUG_BY_CODE: Record<string, { slug: string; label: string }> = {
+  BSN: { slug: "busan", label: "부산" },
+  SEL: { slug: "seoul", label: "서울" },
+  KYG: { slug: "gyeonggi", label: "경기" },
+  ICN: { slug: "incheon", label: "인천" },
+  DJN: { slug: "daejeon", label: "대전" },
+  DGU: { slug: "daegu", label: "대구" },
+  GWJ: { slug: "gwangju", label: "광주" },
+  ULS: { slug: "ulsan", label: "울산" },
+  PHG: { slug: "gyeongbuk", label: "경북" },
+  CAN: { slug: "chungnam", label: "충남" },
+  CJU: { slug: "chungbuk", label: "충북" },
 };
 
 export function buildUniversityCampusLinks({
   code,
   displayName,
+  region,
 }: {
   code: string;
   displayName: string;
+  region?: string | null;
 }): UniversityLinkItem[] {
   const slug = CAMPUS_SEO_SLUG_BY_CODE[code.toUpperCase()];
+  const regionInfo = region ? CAMPUS_REGION_SLUG_BY_CODE[region] : undefined;
+
   if (!slug) {
-    return [
-      {
-        label: "전국 대학 학식·공지·학사일정 허브 보기",
-        href: `${CAMPUS_HUB_BASE}/campus`,
+    const fallback: UniversityLinkItem[] = [];
+    if (regionInfo) {
+      fallback.push({
+        label: `${regionInfo.label} 지역 대학 학식·캠퍼스 생활정보`,
+        href: `${CAMPUS_HUB_BASE}/campus/region/${regionInfo.slug}`,
         external: true,
-      },
-    ];
+      });
+    }
+    fallback.push({
+      label: "전국 대학 학식·공지·학사일정 허브 보기",
+      href: `${CAMPUS_HUB_BASE}/campus`,
+      external: true,
+    });
+    return fallback;
   }
 
-  return [
+  const links: UniversityLinkItem[] = [
     {
       label: `${displayName} 오늘 학식 보기`,
       href: `${CAMPUS_HUB_BASE}/campus/${slug}/meal`,
@@ -70,6 +122,177 @@ export function buildUniversityCampusLinks({
       external: true,
     },
   ];
+  if (regionInfo) {
+    links.push({
+      label: `${regionInfo.label} 지역 대학 캠퍼스 허브`,
+      href: `${CAMPUS_HUB_BASE}/campus/region/${regionInfo.slug}`,
+      external: true,
+    });
+  }
+  return links;
+}
+
+export function buildUniversityRegionalContext({
+  displayName,
+  region,
+  regionLabel,
+}: {
+  displayName: string;
+  region?: string | null;
+  regionLabel?: string;
+}): UniversityRegionalContext {
+  switch (region) {
+    case "BSN":
+      return {
+        shortRegion: "부산",
+        heading: `부산 대학생 소개팅, ${displayName} 생활권에서 만나는 기준`,
+        summary: `부산 지역 대학생 소개팅 앱을 고를 때는 스와이프 위주 일반 앱보다 학교 인증과 같은 학교·학과 제외가 함께 되는지 먼저 보는 편이 좋아요. 썸타임은 ${displayName}를 비롯해 부산권 대학생·20대 또래가 같은 생활권 안에서 안심하고 1:1 매칭과 약속을 잡을 수 있도록 설계돼 있어요.`,
+        highlights: [
+          "부산권 대학(부산대·부경대·동아대·경성대 등) 생활권 중심의 20대 또래 1:1 매칭",
+          "같은 학교 전체 제외·같은 학과 분리 제외와 연락처 해시 지인 차단으로 캠퍼스 노출 부담 감소",
+          "부산대앞·서면·광안리·남포동 등 공개 장소에서 시간·활동을 먼저 정하는 1:1 약속 기능 지원",
+          "외모 점수 심사 없이 캐릭터 프로필로 먼저 시작하고 대화가 통하는 상대에게 사진 공개 가능",
+        ],
+        metaTitleSuffix: "부산 대학생 소개팅 앱 추천·학교 인증",
+        keywords: [
+          "부산 대학생 소개팅 앱 추천",
+          "부산 대학생 소개팅",
+          "부산 20대 소개팅 앱",
+          `${displayName} 소개팅`,
+        ],
+      };
+    case "SEL":
+      return {
+        shortRegion: "서울",
+        heading: `서울 대학생 소개팅, ${displayName} 생활권에서 만나는 기준`,
+        summary: `서울은 캠퍼스가 밀집해 있어 일반 소개팅 앱에서 동기나 같은 과 선후배를 마주치기 쉬워요. 썸타임은 학교 이메일·학생증 인증을 바탕으로 ${displayName} 학생이 같은 학교·학과 제외와 지인 차단을 켠 채 서울권 인근 대학 또래와 1:1로 연결되도록 돕고 있어요.`,
+        highlights: [
+          "서울 주요 대학가 생활권(신촌·안암·왕십리·혜화·건대·관악 등) 인근 캠퍼스 20대 또래 매칭",
+          "같은 학교 제외와 같은 학과 제외를 따로 설정해 아는 사람 마주침 부담 완화",
+          "지하철 접근성이 좋은 공개 카페·전시·식사 장소 기준으로 시간 먼저 정하는 1:1 약속",
+          "외모 점수 컷 없이 학교 인증과 기본 프로필 검수만으로 부담 없이 시작",
+        ],
+        metaTitleSuffix: "서울 대학생 소개팅 앱 추천·학교 인증",
+        keywords: [
+          "서울 대학생 소개팅 앱 추천",
+          "서울 대학생 소개팅",
+          "20대 소개팅 앱 추천 2026",
+          `${displayName} 소개팅`,
+        ],
+      };
+    case "KYG":
+      return {
+        shortRegion: "경기",
+        heading: `경기권 대학생 소개팅, ${displayName} 생활권에서 만나는 기준`,
+        summary: `경기도 캠퍼스는 통학 거리와 생활권이 넓어 동네 기반 앱만으로는 또래 대학생을 찾기 어려울 때가 있어요. 썸타임은 ${displayName} 등 경기권 대학과 수도권 생활권의 인증된 20대 또래를 연결하고, 같은 학교·학과 제외로 캠퍼스 지인 부담을 줄여줘요.`,
+        highlights: [
+          "수원·성남·용인 등 경기권 캠퍼스와 수도권 통학 생활권 기반 20대 또래 매칭",
+          "연락처 해시 지인 차단과 같은 학교·학과 분리 제외로 학과·동아리 노출 우려 감소",
+          "역세권·캠퍼스 인근 공개 장소에서 시간과 활동을 먼저 맞추는 1:1 약속 지원",
+          "무료 시작 가능 · 캐릭터 프로필 선택 시작과 앱 캡처 차단·사진 워터마크 적용",
+        ],
+        metaTitleSuffix: "경기 대학생 소개팅 앱 추천·학교 인증",
+        keywords: [
+          "경기 대학생 소개팅 앱 추천",
+          "경기도 대학생 소개팅",
+          "수도권 대학생 소개팅 앱",
+          `${displayName} 소개팅`,
+        ],
+      };
+    case "ICN":
+      return {
+        shortRegion: "인천",
+        heading: `인천 대학생 소개팅, ${displayName} 생활권에서 만나는 기준`,
+        summary: `인천권 대학생은 송도·미추홀·부평 생활권과 수도권 인접 지역까지 함께 만날 상대를 찾는 경우가 많아요. 썸타임은 ${displayName} 학생이 학교 인증과 지인 차단을 바탕으로 인천·수도권 20대 또래와 부담 없이 1:1 대화를 시작할 수 있게 해요.`,
+        highlights: [
+          "인하대·인천대 등 인천권 캠퍼스와 인접 수도권 생활권의 인증된 20대 또래 매칭",
+          "같은 학교·같은 학과 제외 및 연락처 해시 지인 차단으로 캠퍼스 내 마주침 방지",
+          "송도·구월·부평 등 공개 장소에서 시간·장소를 먼저 정해 만나는 1:1 약속 지원",
+          "외모 점수 심사 없음 · 승인 전 프로필 비노출로 안심하고 가입",
+        ],
+        metaTitleSuffix: "인천 대학생 소개팅 앱 추천·학교 인증",
+        keywords: [
+          "인천 대학생 소개팅 앱 추천",
+          "인천 대학생 소개팅",
+          `${displayName} 소개팅`,
+        ],
+      };
+    case "DJN":
+      return {
+        shortRegion: "대전",
+        heading: `대전 대학생 소개팅, ${displayName} 생활권에서 만나는 기준`,
+        summary: `썸타임은 대전권 대학(충남대·KAIST·한밭대·대전대·목원대·배재대 등)에서 시작해 전국으로 확장한 20대·대학생 소개팅 앱이에요. ${displayName} 학생은 앱 내 1:1 매칭·약속은 물론 대전 지역 오프라인 로테이션 소개팅도 함께 이용할 수 있어요.`,
+        highlights: [
+          "충남대·KAIST·한밭대 등 대전권 캠퍼스 밀도가 높아 인근 대학 또래 1:1 연결에 유리",
+          "앱 1:1 매칭·약속 외에 대전 지역 학교 인증 대학생 오프라인 로테이션 소개팅 정기 운영",
+          "연락처 해시 지인 차단과 같은 학교·학과 제외로 대전 캠퍼스 지인 노출 부담 감소",
+          "유성·둔산 등 사람 많은 공개 장소 기준 1:1 약속 및 캐릭터 시작 모드 지원",
+        ],
+        metaTitleSuffix: "대전 대학생 소개팅 앱 추천·학교 인증",
+        keywords: [
+          "대전 대학생 소개팅 앱 추천",
+          "대전 대학생 소개팅",
+          "대전 로테이션 소개팅",
+          `${displayName} 소개팅`,
+        ],
+      };
+    case "DGU":
+      return {
+        shortRegion: "대구",
+        heading: `대구 대학생 소개팅, ${displayName} 생활권에서 만나는 기준`,
+        summary: `대구·경북권 대학생이 일반 전국 앱을 쓰면 수도권 위주 추천이나 신원 불명 프로필 때문에 피로감을 느끼기 쉬워요. 썸타임은 ${displayName} 등 대구권 대학생이 학교 인증과 같은 학교·학과 제외를 바탕으로 같은 생활권 또래와 1:1로 만나도록 설계됐어요.`,
+        highlights: [
+          "대구·경북권 캠퍼스 생활권 중심의 학교 인증 20대 또래 1:1 매칭",
+          "연락처 지인 차단과 같은 학교·학과 분리 제외로 지역 캠퍼스 내 지인 마주침 부담 감소",
+          "동성로·수성못·캠퍼스 인근 공개 장소에서 시간·장소를 먼저 맞추는 1:1 약속 지원",
+          "외모 점수 심사 없이 학교 인증과 기본 프로필 검수만으로 안전하게 시작",
+        ],
+        metaTitleSuffix: "대구 대학생 소개팅 앱 추천·학교 인증",
+        keywords: [
+          "대구 대학생 소개팅 앱 추천",
+          "대구 대학생 소개팅",
+          `${displayName} 소개팅`,
+        ],
+      };
+    case "GWJ":
+      return {
+        shortRegion: "광주",
+        heading: `광주 대학생 소개팅, ${displayName} 생활권에서 만나는 기준`,
+        summary: `광주권 캠퍼스는 학생 커뮤니티가 촘촘해 아는 사람에게 프로필이 보일까 걱정하는 경우가 많아요. 썸타임은 ${displayName} 학생이 연락처 해시 지인 차단과 같은 학교·학과 제외를 켠 채 광주 생활권의 인증된 20대 또래와 1:1로 대화할 수 있게 해요.`,
+        highlights: [
+          "전남대·GIST·조선대 등 광주권 대학 생활권 중심의 학교 인증 20대 또래 매칭",
+          "같은 학교·학과 분리 제외 + 1:1 약속 같은 학교 자동 비노출로 노출 부담 완화",
+          "캐릭터 프로필로 시작해 대화가 통하는 상대에게만 사진을 공개하는 선택 기능 지원",
+          "충장로·상무지구·캠퍼스 인근 공개 장소 기준 1:1 약속으로 안전한 첫 만남",
+        ],
+        metaTitleSuffix: "광주 대학생 소개팅 앱 추천·학교 인증",
+        keywords: [
+          "광주 대학생 소개팅 앱 추천",
+          "광주 대학생 소개팅",
+          `${displayName} 소개팅`,
+        ],
+      };
+    default: {
+      const shortRegion = regionLabel ? regionLabel.replace(/(특별시|광역시|시|도)$/, "") : "전국";
+      return {
+        shortRegion,
+        heading: `${shortRegion} 대학생 소개팅, ${displayName} 생활권에서 만나는 기준`,
+        summary: `${displayName} 학생이 20대·대학생 소개팅 앱을 고를 때는 학교·직장 인증으로 신원이 확인되는지, 같은 학교·학과 제외와 연락처 지인 차단을 지원하는지 함께 확인하는 것이 좋아요. 썸타임은 외모 점수 심사 없이 같은 생활권 또래와 1:1로 연결되도록 돕고 있어요.`,
+        highlights: [
+          `${regionLabel ?? "인근 지역"} 생활권과 가까운 캠퍼스의 인증된 20대 또래 중심 1:1 매칭`,
+          "연락처 해시 지인 차단과 같은 학교·같은 학과 분리 제외로 캠퍼스 노출 부담 감소",
+          "시간과 공개 장소를 먼저 정해 1:1로 만나는 약속 기능과 캐릭터 시작 모드 지원",
+          "프로필 심사 승인 전 비노출 및 앱 캡처 차단·사진 워터마크 적용",
+        ],
+        metaTitleSuffix: `${shortRegion} 대학생 소개팅 앱 추천·학교 인증`,
+        keywords: [
+          `${shortRegion} 대학생 소개팅 앱 추천`,
+          `${shortRegion} 대학생 소개팅`,
+          `${displayName} 소개팅`,
+        ],
+      };
+    }
+  }
 }
 
 export function buildUniversityFaqs({
@@ -84,15 +307,21 @@ export function buildUniversityFaqs({
   const regionAnswer =
     region === "DJN"
       ? "네. 썸타임은 대전권(충남대·KAIST·한밭대 등)에서 시작해 전국 대학으로 확장한 서비스로, 같은 생활권 인근 대학 또래와 1:1 매칭은 물론 대전 지역 오프라인 로테이션 소개팅도 정기적으로 운영하고 있어요."
-      : regionLabel
-        ? `네. ${regionLabel} 생활권과 인근 대학의 인증된 20대 또래를 중심으로 1:1 매칭이 연결되며, 앱 설정에서 같은 학교·같은 학과 제외 범위를 직접 조정할 수 있어요.`
-        : "네. 가까운 생활권과 인근 대학의 인증된 20대 또래를 중심으로 1:1 매칭이 연결되며, 앱 설정에서 같은 학교·같은 학과 제외 범위를 직접 조정할 수 있어요.";
+      : region === "BSN"
+        ? "네. 부산광역시 생활권(부산대·부경대·동아대·경성대 등)의 학교 인증 20대 또래를 중심으로 1:1 매칭과 공개 장소 1:1 약속이 연결되며, 앱 설정에서 같은 학교·같은 학과 제외 범위를 직접 조정할 수 있어요."
+        : region === "DGU"
+          ? "네. 대구광역시와 인근 대학 생활권의 학교 인증 20대 또래를 중심으로 1:1 매칭이 연결되며, 같은 학교·같은 학과 제외와 연락처 지인 차단을 함께 켜고 이용할 수 있어요."
+          : region === "GWJ"
+            ? "네. 광주광역시와 인근 대학 생활권의 학교 인증 20대 또래를 중심으로 1:1 매칭이 연결되며, 같은 학교·같은 학과 제외와 캐릭터 프로필 시작으로 노출 부담을 줄일 수 있어요."
+            : regionLabel
+              ? `네. ${regionLabel} 생활권과 인근 대학의 인증된 20대 또래를 중심으로 1:1 매칭이 연결되며, 앱 설정에서 같은 학교·같은 학과 제외 범위를 직접 조정할 수 있어요.`
+              : "네. 가까운 생활권과 인근 대학의 인증된 20대 또래를 중심으로 1:1 매칭이 연결되며, 앱 설정에서 같은 학교·같은 학과 제외 범위를 직접 조정할 수 있어요.";
 
   return [
     {
       question: `${displayName} 학생은 썸타임 학교 인증을 어떻게 진행하나요?`,
       answer:
-        "학교 이메일 인증 또는 학생증·재학·졸업증명서 제출 두 가지 경로 중 하나를 선택해 인증할 수 있어요. 인증이 끝나기 전에는 프로필이 다른 이용자에게 보이지 않아요.",
+        "학교 이메일 인증 또는 학생증·재학·졸업증명서 제출 두 가지 경로 중 하나를 선택해 인증할 수 있어요. 인증과 프로필 승인이 끝나기 전에는 프로필이 다른 이용자에게 보이지 않아요.",
     },
     {
       question: `${displayName} 같은 학교나 같은 학과 사람을 피할 수 있나요?`,
@@ -124,13 +353,17 @@ export function buildUniversityRelatedLinks({
   const isNonCapital = Boolean(region && !["SEL", "KYG", "ICN"].includes(region));
 
   return [
-    { label: "지인 차단·같은 학교 제외 안내", href: "/block-acquaintances" },
+    { label: "2026 소개팅 어플 추천 순위 9종 비교", href: "/dating-app-ranking/all" },
+    { label: "지인 차단·같은 학교 제외 7곳 비교", href: "/block-acquaintances" },
     { label: "위피 vs 썸타임 비교 (2026)", href: "/blog/wippy-vs-sometime" },
     { label: "아만다 vs 썸타임 비교 (2026)", href: "/blog/amanda-vs-sometime" },
     ...(isNonCapital
       ? [{ label: "지방·거점 국립대 소개팅 앱 선택 기준", href: "/blog/regional-univ-dating-app-guide" }]
       : [{ label: "대학생 소개팅 앱 4곳 비교", href: "/dating-app-ranking" }]),
-    { label: "한일 매칭·자동 번역 채팅", href: "/korea-japan-matching" },
+    ...(region === "DJN"
+      ? [{ label: "대전 오프라인 로테이션 소개팅 일정", href: "/rotation" }]
+      : [{ label: "한일 매칭·자동 번역 채팅", href: "/korea-japan-matching" }]),
+    { label: "소개팅 후 연락 텀 30초 호감도 자가진단", href: "/dating-lab/reply-gap-check" },
     { label: "썸타임 실제 사용 후기", href: "/reviews" },
     { label: "시간·장소 먼저 정하는 1:1 약속", href: "/college-meeting" },
     { label: "전체 학교별 안내 보기", href: "/university" },

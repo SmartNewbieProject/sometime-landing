@@ -12,6 +12,13 @@ import BlockAcquaintancesPage, {
 } from "../block-acquaintances/page";
 import BlogIndexPage from "../blog/page";
 import BlogPage, { generateMetadata as blogMetadata } from "../blog/[slug]/page";
+import CollegeMeetingPage, { metadata as collegeMeetingMetadata } from "../college-meeting/page";
+import DatingLabHubPage from "../dating-lab/page";
+import ReplyGapCheckPage from "../dating-lab/reply-gap-check/page";
+import ReviewsPage from "../reviews/page";
+import SafetyPage from "../safety/page";
+import UniversityPage, { generateMetadata as universityMetadata } from "../university/[code]/page";
+import VerificationPage from "../verification/page";
 import { NAVER_TABLE_RECOVERIES } from "./naver-table-recovery";
 import { ContentMedia } from "../_components/public-content/ContentMedia";
 
@@ -277,4 +284,154 @@ test("BlogIndexPage sorts dated posts newest-first ahead of undated articles", a
   const olderIdx = html.indexOf("OLDER_POST");
   const undatedIdx = html.indexOf("UNDATED_ONE");
   assert.ok(newestIdx > 0 && olderIdx > newestIdx && undatedIdx > olderIdx);
+});
+
+async function resolveAsyncTree(node: unknown): Promise<unknown> {
+  const { isValidElement, cloneElement } = await import("react");
+  if (Array.isArray(node)) return Promise.all(node.map(resolveAsyncTree));
+  if (!isValidElement(node)) return node;
+  if (typeof node.type === "function" && node.type.constructor?.name === "AsyncFunction") {
+    const rendered = await (node.type as (props: unknown) => Promise<unknown>)(node.props);
+    return resolveAsyncTree(rendered);
+  }
+  const props = node.props as Record<string, unknown>;
+  if (props && typeof props === "object") {
+    const nextProps: Record<string, unknown> = {};
+    let changed = false;
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "children") continue;
+      if (isValidElement(v) || Array.isArray(v)) {
+        nextProps[k] = await resolveAsyncTree(v);
+        changed = true;
+      }
+    }
+    if ("children" in props) {
+      const children = await resolveAsyncTree(props.children);
+      return Array.isArray(children)
+        ? cloneElement(node, changed ? nextProps : undefined, ...(children as ReactNode[]))
+        : cloneElement(node, changed ? nextProps : undefined, children as ReactNode);
+    }
+    if (changed) return cloneElement(node, nextProps);
+  }
+  return node;
+}
+
+function metadataTitleText(title: unknown): string {
+  if (typeof title === "string") return title;
+  if (title && typeof title === "object" && "absolute" in title) {
+    return String((title as { absolute?: unknown }).absolute ?? "");
+  }
+  return "";
+}
+
+test("refreshed 2026 commercial hubs (/college-meeting, /reviews, /safety, /verification) render comparison tables and FAQPage JSON-LD", async (t) => {
+  t.mock.method(globalThis, "fetch", async (input: string | URL | Request) => {
+    const url = String(input);
+    if (url.includes("/public-reviews/summary")) {
+      return Response.json({
+        data: {
+          stores: { appStore: { average: 4.4, count: 508 }, playStore: { average: 4.2, count: 282 } },
+          keywords: [{ key: "peers", label: "또래 대학생", count: 39 }],
+          keywordBase: 279,
+          foundPartner: { count: 1031 },
+        },
+      });
+    }
+    if (url.includes("type=couple")) {
+      return Response.json({
+        items: [
+          {
+            id: "c1",
+            body: "학교 인증으로 안심하고 만나서 좋은 인연이 되었어요.",
+            author: { university: { name: "부산대학교" } },
+            partnerUniversity: { name: "부경대학교" },
+          },
+        ],
+      });
+    }
+    if (url.includes("type=store_review")) {
+      return Response.json({
+        items: [
+          {
+            id: "s1",
+            source: "APP_STORE",
+            rating: 5,
+            title: "학교 인증 신뢰돼요",
+            body: "대학생 인증 덕분에 또래 위주로 안심하고 대화할 수 있어서 좋았습니다.",
+            createdAt: "2026-12-20T00:00:00Z",
+          },
+        ],
+      });
+    }
+    return Response.json({}, { status: 404 });
+  });
+
+  const meetingHtml = renderDetail((await resolveAsyncTree(CollegeMeetingPage())) as ReactNode);
+  assert.match(metadataTitleText(collegeMeetingMetadata.title), /대학생 과팅·미팅 앱 추천 2026/);
+  assert.ok(meetingHtml.includes('id="meeting-comparison"'));
+  assert.ok(meetingHtml.includes('id="meeting-faq"'));
+  assert.ok(meetingHtml.includes('"@type":"FAQPage"'));
+  assert.ok(meetingHtml.includes("클럽트웬티"));
+  assert.ok(meetingHtml.includes('href="/dating-app-ranking/all"'));
+  assert.ok(meetingHtml.includes('href="/rotation"'));
+
+  const reviewsHtml = renderDetail((await resolveAsyncTree(await ReviewsPage())) as ReactNode);
+  assert.ok(reviewsHtml.includes('id="reviews-2026-summary"'));
+  assert.ok(reviewsHtml.includes('"@type":"FAQPage"'));
+  assert.ok(reviewsHtml.includes('"@type":"AggregateRating"'));
+  assert.ok(reviewsHtml.includes('href="/dating-app-ranking/all"'));
+
+  const safetyHtml = renderDetail(<SafetyPage />);
+  assert.ok(safetyHtml.includes('id="safety-checklist"'));
+  assert.ok(safetyHtml.includes('id="safety-faq"'));
+  assert.ok(safetyHtml.includes('"@type":"FAQPage"'));
+  assert.ok(safetyHtml.includes('"dateModified":"2026-12-27"'));
+
+  const verificationHtml = renderDetail(<VerificationPage />);
+  assert.ok(verificationHtml.includes('id="verification-paths"'));
+  assert.ok(verificationHtml.includes('id="verification-faq"'));
+  assert.ok(verificationHtml.includes('"@type":"FAQPage"'));
+  assert.ok(verificationHtml.includes('"dateModified":"2026-12-27"'));
+});
+
+test("/dating-lab hub and /dating-lab/reply-gap-check render answer-first summary, bidirectional links, and 1-tap OneLink CTA", () => {
+  const replyGapHtml = renderDetail(<ReplyGapCheckPage />);
+  assert.ok(replyGapHtml.includes('id="reply-gap-direct-answer"'));
+  assert.ok(replyGapHtml.includes('id="reply-gap-time-table"'));
+  assert.ok(replyGapHtml.includes('href="/blog/sogaeting-reply-gap"'));
+  assert.ok(replyGapHtml.includes('href="/dating-lab"'));
+  assert.ok(replyGapHtml.includes('"@type":"FAQPage"'));
+  assert.ok(replyGapHtml.includes('data-onetap-cta="reply-gap-mid"'));
+  assert.ok(replyGapHtml.includes("utm_content=landing_content_detail%3Adating-lab-reply-gap-check"));
+
+  const hubHtml = renderDetail(<DatingLabHubPage />);
+  assert.ok(hubHtml.includes('"@type":"CollectionPage"'));
+  assert.ok(hubHtml.includes('"@type":"ItemList"'));
+  assert.ok(hubHtml.includes('"@type":"FAQPage"'));
+  assert.ok(hubHtml.includes('href="/dating-lab/reply-gap-check"'));
+  assert.ok(hubHtml.includes('href="/dating-lab/gaegang-yeonae-baechigosa"'));
+  assert.ok(hubHtml.includes('href="/dating-lab/yeonae-goja"'));
+  assert.ok(hubHtml.includes('data-onetap-cta="dating-lab-hero"'));
+});
+
+test("/university/[code] renders regional dating context, verified /campus links, and hero-adjacent 1-tap OneLink CTA", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      university: { name: "부산대학교", code: "PNU", region: "BSN" },
+      stats: { verifiedCount: 120 },
+    }),
+  );
+
+  const meta = await universityMetadata({ params: Promise.resolve({ code: "PNU" }) });
+  assert.match(metadataTitleText(meta.title), /부산 대학생 소개팅 앱 추천/);
+
+  const html = renderDetail(await UniversityPage({ params: Promise.resolve({ code: "PNU" }) }));
+  assert.ok(html.includes('data-onetap-cta="university-hero"'));
+  assert.ok(html.includes("utm_content=landing_university%3Auniv-pnu"));
+  assert.ok(html.includes('id="regional-dating-context"'));
+  assert.ok(html.includes("부산 대학생 소개팅"));
+  assert.ok(html.includes('href="https://some-in-univ.com/campus/pnu/meal"'));
+  assert.ok(html.includes('href="https://some-in-univ.com/campus/pnu"'));
+  assert.ok(html.includes('href="https://some-in-univ.com/campus/region/busan"'));
+  assert.ok(html.includes('"@type":"FAQPage"'));
 });

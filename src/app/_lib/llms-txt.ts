@@ -8,14 +8,29 @@ import {
   BLOCK_ACQUAINTANCES_PAGE,
   BLOCK_COMPETITOR_AS_OF,
   BLOCK_COMPETITOR_ROWS,
+  COLLEGE_MEETING_AS_OF,
+  COLLEGE_MEETING_COMPARISON_ROWS,
+  COLLEGE_MEETING_FAQS,
   COLLEGE_MEETING_PAGE,
   KOREA_JAPAN_MATCHING_FAQS,
   KOREA_JAPAN_MATCHING_PAGE,
   PRIVACY_EASY_PAGE,
+  VERIFICATION_FAQS,
   VERIFICATION_PAGE,
   type PublicInfoFaq,
   type PublicInfoPage,
 } from "./public-info-pages";
+import {
+  REPLY_GAP_BENCHMARK,
+  REPLY_GAP_FAQS,
+  REPLY_GAP_TIME_BANDS,
+} from "./reply-gap-check";
+import {
+  SAFETY_ANSWER,
+  SAFETY_AS_OF,
+  SAFETY_CHECKLIST_ROWS,
+  SAFETY_FAQS,
+} from "./safety";
 import { isOperationalNoticeTitle, isSitemapBlogSlug } from "./sitemap-helpers";
 
 // Facts here are the ones already stated on /about, /faq and /verification.
@@ -163,6 +178,64 @@ function renderBlockCompetitorTable(): string {
   return [...header, ...rows, ""].join("\n");
 }
 
+function renderCollegeMeetingTable(): string {
+  const header = [
+    `### 2026 대학생 과팅·미팅 앱 비교 (${COLLEGE_MEETING_AS_OF} 기준)`,
+    "",
+    "| 서비스 | 만남 방식 | 인증·프로필 | 지인·노출 방지 | 추천 대상 |",
+    "|---|---|---|---|---|",
+  ];
+  const rows = COLLEGE_MEETING_COMPARISON_ROWS.map(
+    (row) =>
+      `| ${row.app} | ${row.format} | ${row.verification} | ${row.privacy} | ${row.bestFor} |`,
+  );
+  return [...header, ...rows, ""].join("\n");
+}
+
+function renderSafetyFullSection(): string {
+  const lines = [
+    `## 썸타임 안전 안내 (${SITE_URL}/safety)`,
+    "",
+    ...SAFETY_ANSWER.map((line) => `> ${line}`),
+    "",
+    `### 2026 안전한 20대·대학생 소개팅 앱 체크리스트 (${SAFETY_AS_OF} 기준)`,
+    "",
+    "| 안전 항목 | 썸타임 적용 장치 | 앱 선택 시 확인할 점 |",
+    "|---|---|---|",
+    ...SAFETY_CHECKLIST_ROWS.map(
+      (row) => `| ${row.item} | ${row.sometime} | ${row.checkBeforeUse} |`,
+    ),
+    "",
+    "### 자주 묻는 질문",
+    "",
+    ...SAFETY_FAQS.map((faq) => `- **Q. ${faq.question}** ${faq.answer}`),
+    "",
+  ];
+  return lines.join("\n");
+}
+
+function renderReplyGapFullSection(): string {
+  const lines = [
+    `## 소개팅 후 연락 텀·답장 속도 호감도 자가진단 (${SITE_URL}/dating-lab/reply-gap-check)`,
+    "",
+    `> ${REPLY_GAP_BENCHMARK}`,
+    "",
+    "### 시간대별 소개팅 연락 텀·답장 속도 해석표",
+    "",
+    "| 경과 시간 | 먼저 확인할 변수 | 추천 행동 | 피해야 할 행동 |",
+    "|---|---|---|---|",
+    ...REPLY_GAP_TIME_BANDS.map(
+      (row) => `| ${row.window} | ${row.variables} | ${row.recommended} | ${row.avoid} |`,
+    ),
+    "",
+    "### 자주 묻는 질문",
+    "",
+    ...REPLY_GAP_FAQS.map((faq) => `- **Q. ${faq.question}** ${faq.answer}`),
+    "",
+  ];
+  return lines.join("\n");
+}
+
 export function buildLlmsFullTxt(input: {
   articles: SometimeArticleListItem[];
   cardNews: CardNews[];
@@ -172,8 +245,10 @@ export function buildLlmsFullTxt(input: {
     renderInfoPageSection("/about", ABOUT_PAGE),
     renderInfoPageSection("/korea-japan-matching", KOREA_JAPAN_MATCHING_PAGE, KOREA_JAPAN_MATCHING_FAQS),
     `${renderInfoPageSection("/block-acquaintances", BLOCK_ACQUAINTANCES_PAGE, BLOCK_ACQUAINTANCES_FAQS)}\n${renderBlockCompetitorTable()}`,
-    renderInfoPageSection("/college-meeting", COLLEGE_MEETING_PAGE),
-    renderInfoPageSection("/verification", VERIFICATION_PAGE),
+    `${renderInfoPageSection("/college-meeting", COLLEGE_MEETING_PAGE, COLLEGE_MEETING_FAQS)}\n${renderCollegeMeetingTable()}`,
+    renderInfoPageSection("/verification", VERIFICATION_PAGE, VERIFICATION_FAQS),
+    renderSafetyFullSection(),
+    renderReplyGapFullSection(),
     renderInfoPageSection("/privacy/easy", PRIVACY_EASY_PAGE),
   ];
   const faqSection = [

@@ -25,6 +25,72 @@ export type ReplyGapFaq = {
   answer: string;
 };
 
+export type ReplyGapTimeBand = {
+  window: string;
+  variables: string;
+  recommended: string;
+  avoid: string;
+};
+
+export const REPLY_GAP_BENCHMARK =
+  "썸타임 1:1 채팅방 2,361개 기준 첫 답장 중앙값은 11.7분, 24시간 내 답장률은 96.2%예요. 다만 소개팅 직후에는 개인의 수업·알바·시험·수면 일정에 따라 편차가 크므로 시간 숫자 하나보다 답장 밀도와 질문 회수를 함께 봐야 해요.";
+
+export const REPLY_GAP_TIME_BANDS: readonly ReplyGapTimeBand[] = [
+  {
+    window: "3~6시간",
+    variables: "강의, 이동, 알바 근무, 집중 작업 시간",
+    recommended: "평소처럼 내 일상을 보내며 답장 내용의 밀도를 확인하기",
+    avoid: "카톡 창을 반복 확인하거나 짧은 간격으로 추가 메시지 보내기",
+  },
+  {
+    window: "12시간 안팎",
+    variables: "밤 시간대 수면, 시험기간, 밤샘 과제, 야간 근무",
+    recommended: "추궁 없이 하루 정도 여유를 두고 답장이 왔을 때 질문 유무 확인하기",
+    avoid: "'바쁘세요?', '왜 답 없어요?'처럼 부담을 주는 재촉 연락",
+  },
+  {
+    window: "24시간(하루) 초과",
+    variables: "평소 답장 패턴과의 차이, 직전 만남·대화 온도",
+    recommended: "이전 메시지를 따지지 말고 답하기 쉬운 새 주제로 딱 1회 가볍게 연락하기",
+    avoid: "연속 3~4회 전송하거나 읽씹 이유를 추궁하는 메시지",
+  },
+] as const;
+
+export const REPLY_GAP_RELATED_GUIDES = [
+  {
+    label: "소개팅 후 연락 텀, 12시간·하루 기준과 카톡 멘트 5가지",
+    href: "/blog/sogaeting-reply-gap",
+  },
+  {
+    label: "소개팅 후 연락 없음, 먼저 연락해도 될까",
+    href: "/blog/sogaeting-no-contact",
+  },
+  {
+    label: "소개팅 첫 카톡·선톡 멘트 7가지",
+    href: "/blog/sogaeting-first-kakao",
+  },
+  {
+    label: "소개팅 애프터 신청 멘트와 타이밍 정리",
+    href: "/blog/blind-date-aepteo-guide",
+  },
+  {
+    label: "MBTI 연애 궁합표 2026 (16×16 궁합 체크)",
+    href: "/mbti-compatibility",
+  },
+  {
+    label: "2026 소개팅 어플 추천 순위 9종 비교",
+    href: "/dating-app-ranking/all",
+  },
+  {
+    label: "지인 차단·같은 학교 제외 7곳 비교",
+    href: "/block-acquaintances",
+  },
+  {
+    label: "시간·장소 먼저 정하는 1:1 약속 안내",
+    href: "/college-meeting",
+  },
+] as const;
+
 export const REPLY_GAP_QUESTIONS: ReplyGapQuestion[] = [
   {
     id: "avg-gap",
@@ -156,6 +222,16 @@ export const REPLY_GAP_RESULTS: ReplyGapResultBand[] = [
 
 export const REPLY_GAP_FAQS: ReplyGapFaq[] = [
   {
+    question: "소개팅 후 연락 텀과 답장 속도는 몇 시간까지가 괜찮은가요?",
+    answer:
+      "정해진 정답 시간은 없어요. 3~6시간은 강의·알바·이동 변수로 흔하고, 12시간 안팎도 수면이나 시험 일정이 겹치면 자주 생겨요. 하루(24시간)를 넘겼다면 시간 숫자만 보기보다 답장 내용의 길이, 되돌아오는 질문, 다음 약속 반응을 함께 확인하고 부담 없는 새 주제로 한 번만 건네 보는 편이 좋아요.",
+  },
+  {
+    question: "답장이 빠른데 단답인 경우와 답장이 느린데 정성스러운 경우, 어느 쪽이 호감인가요?",
+    answer:
+      "보통은 답장이 다소 늦더라도 내 말에 구체적으로 반응하고 질문을 되돌려 주는 쪽이 대화 의사가 훨씬 높아요. 반대로 답장 속도는 빠르지만 '네', 'ㅎㅎ'처럼 단답으로 끝나고 질문이 이어지지 않으면 빠른 속도만으로 호감을 단정하기 어려워요.",
+  },
+  {
     question: "소개팅 연락 텀 호감도 자가진단은 무료인가요?",
     answer:
       "네, 별도 로그인이나 결제 없이 웹에서 바로 무료로 7문항을 체크하고 결과를 확인할 수 있어요.",
@@ -173,7 +249,7 @@ export const REPLY_GAP_FAQS: ReplyGapFaq[] = [
   {
     question: "썸타임은 어떤 소개팅 앱인가요?",
     answer:
-      "썸타임은 학교 이메일 또는 학생증·재학증명서 인증을 기반으로 대학(원)생과 졸업생을 연결하는 20대 소개팅 앱이에요. 연락처 지인 차단과 같은 학교·학과 제외 설정을 지원하며 무료로 시작할 수 있어요.",
+      "썸타임은 학교 이메일 또는 학생증·재학·졸업·직장 서류 인증을 기반으로 대학(원)생과 졸업생·20대를 연결하는 소개팅 앱이에요. 연락처 해시 지인 차단과 같은 학교·학과 제외 설정을 지원하며 무료로 시작할 수 있어요.",
   },
 ];
 

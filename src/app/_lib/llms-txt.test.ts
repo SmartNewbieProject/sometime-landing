@@ -87,5 +87,9 @@ test("llms-full.txt includes full feature sections and FAQs for GEO ingestion", 
   assert.ok(full.includes("### 지인 차단 소개팅 앱 7곳 비교"));
   assert.ok(full.includes("| 틴더 (Tinder) |"));
   assert.ok(full.includes("| 블릿 (Bleet) |"));
+  assert.ok(full.includes("### 2026 대학생 과팅·미팅 앱 비교"));
+  assert.ok(full.includes("https://some-in-univ.com/safety"));
+  assert.ok(full.includes("https://some-in-univ.com/dating-lab/reply-gap-check"));
+  assert.ok(full.includes("2026 안전한 20대·대학생 소개팅 앱 체크리스트"));
   assert.ok(full.includes("## 자주 묻는 질문 (https://some-in-univ.com/faq)"));
 });
