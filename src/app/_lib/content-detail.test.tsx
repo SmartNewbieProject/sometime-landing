@@ -100,6 +100,13 @@ test("guide actions follow the slug, preserve store attribution, and use editori
     ["sogaeting-reply-gap", "먼저 좋아요"],
     ["college-rotation-blind-date", 'href="/rotation/schedule"'],
     ["rotation-sogaeting", 'href="/rotation/schedule"'],
+    ["bumble-vs-sometime", 'href="/block-acquaintances#block-faq"'],
+    ["hinge-vs-sometime", 'href="/block-acquaintances#block-faq"'],
+    ["campusting-vs-sometime", 'href="/block-acquaintances#block-faq"'],
+    ["univting-vs-sometime", 'href="/block-acquaintances#block-faq"'],
+    ["diamatch-vs-sometime", 'href="/block-acquaintances#block-faq"'],
+    ["2027-freshman-college-dating-guide", 'href="/block-acquaintances#block-faq"'],
+    ["college-dating-app-cost-free-guide-2027", 'href="/college-meeting"'],
   ]) {
     const article = {
       id: "blog", slug, title: "대학생 소개팅 앱 추천", category: "tips", content: "본문",
@@ -446,4 +453,27 @@ test("/university/[code] renders regional dating context, verified /campus links
   assert.ok(html.includes('href="https://some-in-univ.com/campus/pnu"'));
   assert.ok(html.includes('href="https://some-in-univ.com/campus/region/busan"'));
   assert.ok(html.includes('"@type":"FAQPage"'));
+});
+
+test("/university/[code] renders direct /campus/[slug] and /meal links for expanded nationwide universities", async (t) => {
+  for (const sample of [
+    { code: "JJUCNU", name: "전북대학교", region: "JJU", slug: "jjucnu", regionSlug: "jeonbuk" },
+    { code: "JJJNU", name: "제주대학교", region: "JJA", slug: "jjjnu", regionSlug: "jeju" },
+    { code: "CCHKWU", name: "강원대학교 춘천캠퍼스", region: "CCN", slug: "cchkwu", regionSlug: "gangwon" },
+    { code: "KYGHYEU", name: "한양대학교(ERICA)", region: "KYG", slug: "kyghyeu", regionSlug: "gyeonggi" },
+  ]) {
+    const mock = t.mock.method(globalThis, "fetch", async () =>
+      Response.json({
+        university: { name: sample.name, code: sample.code, region: sample.region },
+        stats: { verifiedCount: 40 },
+      }),
+    );
+    const html = renderDetail(
+      await UniversityPage({ params: Promise.resolve({ code: sample.code }) }),
+    );
+    assert.ok(html.includes(`href="https://some-in-univ.com/campus/${sample.slug}/meal"`), sample.code);
+    assert.ok(html.includes(`href="https://some-in-univ.com/campus/${sample.slug}"`), sample.code);
+    assert.ok(html.includes(`href="https://some-in-univ.com/campus/region/${sample.regionSlug}"`), sample.code);
+    mock.mock.restore();
+  }
 });

@@ -7,7 +7,7 @@ export type ContentStoreCtaCopy = {
   action?: { href: string; label: string };
 };
 
-const comparisonKeywords = ["비교", "추천", "연픽", "캠퍼스팅", "짝꿍", "소개팅 앱"];
+const comparisonKeywords = ["비교", "추천", "연픽", "캠퍼스팅", "유니브팅", "범블", "힌지", "다이아매치", "짝꿍", "소개팅 앱"];
 const trustKeywords = ["학교 인증", "학생 인증", "안전", "지인 차단", "신고", "사기", "신원", "허위 프로필"];
 const campusKeywords = ["캠퍼스", "대학교", "대학생", "과팅", "미팅", "학교", "학과"];
 
@@ -68,6 +68,24 @@ export function resolveContentStoreCta(input: {
         href: key === "mbti-compatibility-hub" ? "#mbti-interactive-heading" : "/mbti-compatibility#mbti-interactive-heading",
         label: "다른 두 유형의 궁합 비교하기",
       },
+    };
+  }
+  if (key === "blog-2027-freshman-college-dating-guide") {
+    return {
+      kind: "campus",
+      heading: "새내기·개강 첫 만남, 같은 과 노출 걱정 없이 시작해 볼까요?",
+      description:
+        "학생증·재학증명서 선택적 신뢰 배지와 같은 학교·학과 제외를 켜고 같은 생활권 20대 또래를 1:1로 만나 보세요.",
+      action: { href: "/block-acquaintances#block-faq", label: "지인 차단과 같은 학교 제외 확인하기" },
+    };
+  }
+  if (key === "blog-college-dating-app-cost-free-guide-2027") {
+    return {
+      kind: "comparison",
+      heading: "구독 고정비 없이 무료로 먼저 써 보고 싶다면",
+      description:
+        "무료 가입과 기본 추천, 1:1 약속 올리기·신청 무료 구조로 시작하고 필요한 순간에만 앱 안내에 따라 이용해 보세요.",
+      action: { href: "/college-meeting", label: "무료로 시작하는 1:1 약속 구조 보기" },
     };
   }
   if (key?.startsWith("blog-") && key.endsWith("-vs-sometime")) {
