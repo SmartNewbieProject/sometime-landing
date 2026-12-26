@@ -11,16 +11,16 @@ const previews = [
 export function DownloadPreviewGallery() {
   return (
     <section aria-labelledby="download-preview-title" className="mx-auto w-full min-w-0 max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
-      <h2 id="download-preview-title" className="text-[28px] font-extrabold leading-[1.3] tracking-[-0.04em] break-keep text-[#201823] sm:text-[40px]">
+      <h2 id="download-preview-title" className="text-[28px] font-extrabold leading-[1.3] tracking-[-0.04em] break-keep text-[#191F28] sm:text-[40px]">
         썸타임에서 만나는 순간들
       </h2>
-      <p id="download-preview-help" className="mt-4 max-w-2xl font-pretendard text-sm leading-6 break-keep text-[#625A68]">
+      <p id="download-preview-help" className="mt-4 max-w-2xl font-pretendard text-sm leading-6 break-keep text-[#4E5968]">
         기능을 소개하는 홍보용 예시 이미지로, 현재 앱 화면과 다를 수 있어요.
         옆으로 넘기거나 아래 항목을 선택해 보세요. 이미지를 누르면 크게 볼 수 있어요.
       </p>
       <nav aria-label="홍보 이미지 선택" className="mt-5 flex flex-wrap gap-2">
         {previews.map((preview) => (
-          <a key={preview.name} href={`#download-preview-${preview.name}`} className="inline-flex min-h-11 items-center rounded-full border border-[#EEE8FF] px-4 font-pretendard text-sm font-semibold text-[#5B35B5] hover:bg-[#F4F0FF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A4AE2]">
+          <a key={preview.name} href={`#download-preview-${preview.name}`} className="inline-flex min-h-11 items-center rounded-full border border-[#E5E8EB] bg-[#F8F9FA] px-4 font-pretendard text-sm font-semibold text-[#333D4B] transition-colors hover:border-[#D0D5DD] hover:text-[#191F28] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A4AE2]">
             {preview.label}
           </a>
         ))}

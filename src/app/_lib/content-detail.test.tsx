@@ -23,7 +23,9 @@ import UniversityPage, { generateMetadata as universityMetadata } from "../unive
 import VerificationPage from "../verification/page";
 import { NAVER_TABLE_RECOVERIES } from "./naver-table-recovery";
 import { ContentMedia } from "../_components/public-content/ContentMedia";
-import { resolveDeeplinkStore } from "./utils";
+import { deeplinkToApp, resolveDeeplinkStore } from "./utils";
+import { InfoPageBody } from "../_components/public-content/InfoPageBody";
+import { ABOUT_PAGE } from "./public-info-pages";
 import DownloadSection from "../_components/desktop/DownloadSection";
 import Seventh from "../_components/mobile/section/Seventh";
 
@@ -555,9 +557,42 @@ test("/card-news/[id] suppresses CTA on operational notices and shows Contextual
   assert.ok(
     commercialHtml.includes("utm_content=landing_content_sticky%3Acard-news-01a1772e-e16f-7eaf-8127-d7bcf99d3d26"),
   );
+  assert.ok(!commercialHtml.includes("text-[#5B35B5]"), "card-news header must not use purple text");
+  assert.ok(!commercialHtml.includes("bg-[#F4F0FF]"), "card-news header must not use purple circles");
+
+  // 4) Ended campus festival campaign (2026-10-08) must render archive banner and suppress CTA
+  payload = {
+    id: "01a1059c-d2ed-7419-ab68-c0f60753a586",
+    title: "[썸타임X한밭대] 축제 메이트",
+    layoutMode: "longform",
+    publishedAt: "2026-10-04T06:32:09.552Z",
+    body: "10월 6일(화) ~ 10월 8일(목) 한밭대 축제 안내입니다.",
+    noticeHtml: null,
+  };
+  const endedFestivalHtml = renderDetail(
+    await CardNewsPage({ params: Promise.resolve({ id: String(payload.id) }) }),
+  );
+  assert.ok(endedFestivalHtml.includes("data-content-archive"), "ended festival must show archive notice");
+  assert.ok(!endedFestivalHtml.includes("data-cta-intent="), "ended festival must not show acquisition CTA");
+  assert.ok(!endedFestivalHtml.includes("/go/store-"), "ended festival must not render /go/store-* links");
+
+  // 5) Scope-reviewed campaign with redacted instructions must also suppress CTA
+  payload = {
+    id: "6b21fae4-26e1-4c85-a72a-0768a633ddce",
+    title: "에타 공유하면 구슬 10개, 약 1만원 혜택",
+    layoutMode: "longform",
+    publishedAt: "2026-06-01T13:51:37.774Z",
+    body: "소개 안내 본문입니다.",
+    noticeHtml: null,
+  };
+  const scopeReviewedHtml = renderDetail(
+    await CardNewsPage({ params: Promise.resolve({ id: String(payload.id) }) }),
+  );
+  assert.ok(!scopeReviewedHtml.includes("data-cta-intent="), "scope-reviewed campaign must not render CTA");
+  assert.ok(!scopeReviewedHtml.includes("/go/store-"), "scope-reviewed campaign must not render /go/store-* links");
 });
 
-test("/faq renders neutral contextual StoreInstallCta with mobile sticky bar and no purple surfaces/text", () => {
+test("/faq renders neutral contextual StoreInstallCta with mobile sticky bar, optional-badge policy, and no purple surfaces/text", () => {
   const html = renderDetail(<FaqPage />);
   assert.ok(html.includes('"@type":"FAQPage"'));
   assert.ok(html.includes("utm_content=landing_public_guide%3Afaq-hub"));
@@ -566,9 +601,28 @@ test("/faq renders neutral contextual StoreInstallCta with mobile sticky bar and
   assert.ok(!html.includes("text-[#5B35B5]"), "/faq must not use purple text");
   assert.ok(!html.includes("bg-[#F4F0FF]"), "/faq must not use purple card/chip surfaces");
   assert.ok(!html.includes("학교 이메일"), "/faq must not mention retired school email");
+  assert.ok(!html.includes("인증을 완료한"), "/faq Q1 must not imply verification is mandatory");
+  assert.ok(html.includes("필수가 아닌 선택적 신뢰 배지"), "/faq must state optional trust badge policy");
 });
 
-test("/download uses official verification policy copy with zero retired 학교 이메일 and /go/store-* attribution", async (t) => {
+test("/about uses optional trust badge policy without mandatory-verification contradiction", () => {
+  const html = renderDetail(
+    <InfoPageBody
+      badge={ABOUT_PAGE.badge}
+      title={ABOUT_PAGE.title}
+      answer={ABOUT_PAGE.answer}
+      sections={ABOUT_PAGE.sections}
+      links={ABOUT_PAGE.links}
+      breadcrumbLabel={ABOUT_PAGE.breadcrumbLabel}
+    />,
+  );
+  assert.ok(!html.includes("인증을 완료한"), "/about must not imply verification is mandatory");
+  assert.ok(!html.includes("학교 이메일"), "/about must not mention retired school email");
+  assert.ok(!html.includes("학교 메일"), "/about must not mention retired school email");
+  assert.ok(html.includes("필수가 아닌 선택적 신뢰 배지"), "/about must state optional trust badge policy");
+});
+
+test("/download uses official verification policy copy with zero retired 학교 이메일, no purple cards/text, and /go/store-* attribution", async (t) => {
   t.mock.method(globalThis, "fetch", async () =>
     Response.json({
       results: [
@@ -583,6 +637,9 @@ test("/download uses official verification policy copy with zero retired 학교 
   const html = renderDetail(await DownloadPage());
   assert.ok(!html.includes("학교 이메일"), "/download must not contain retired 학교 이메일");
   assert.ok(!html.includes("학교 메일"), "/download must not contain retired 학교 메일");
+  assert.ok(!html.includes("bg-[#F4F0FF]"), "/download must not use purple-tinted card/section backgrounds");
+  assert.ok(!html.includes("text-[#5B35B5]"), "/download must not use purple text (#5B35B5)");
+  assert.ok(!html.includes("text-[#7A4AE2]"), "/download must not use purple text (#7A4AE2)");
   assert.ok(
     html.includes("학생증·재학증명서·졸업증명서·직장 서류 인증(선택적 신뢰 배지)"),
     "/download must state official verification policy",
@@ -591,7 +648,7 @@ test("/download uses official verification policy copy with zero retired 학교 
   assert.ok(html.includes("utm_content=landing_download_final"));
 });
 
-test("home store CTA sections and deeplink resolver route through /go/store-* attribution", () => {
+test("home store CTA sections and deeplinkToApp route immediately once through /go/store-* attribution", () => {
   const desktopFooter = renderDetail(<DownloadSection />);
   assert.ok(desktopFooter.includes("/go/store-ios"));
   assert.ok(desktopFooter.includes("/go/store-android"));
@@ -605,4 +662,43 @@ test("home store CTA sections and deeplink resolver route through /go/store-* at
   assert.equal(resolveDeeplinkStore("Mozilla/5.0 (Linux; Android 14)"), "android");
   assert.equal(resolveDeeplinkStore("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"), "ios");
   assert.equal(resolveDeeplinkStore("Mozilla/5.0 (Macintosh; Intel Mac OS X)"), "ios");
+
+  // Verify deeplinkToApp navigates immediately once on iOS, Android, and Desktop with zero timer leaks
+  const iosNav: string[] = [];
+  deeplinkToApp("", "landing_home_mobile", {
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)",
+    navigate: (url) => iosNav.push(url),
+    alertFn: () => { throw new Error("iOS must not alert"); },
+    trackFn: (() => ({ promise: Promise.resolve() })) as never,
+    fireXFn: () => null,
+  });
+  assert.equal(iosNav.length, 1);
+  assert.ok(iosNav[0].includes("/go/store-ios"));
+  assert.ok(iosNav[0].includes("utm_content=landing_home_mobile"));
+
+  const androidNav: string[] = [];
+  deeplinkToApp("", "landing_home_floating", {
+    userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8)",
+    navigate: (url) => androidNav.push(url),
+    alertFn: () => { throw new Error("Android must not alert"); },
+    trackFn: (() => ({ promise: Promise.resolve() })) as never,
+    fireXFn: () => null,
+  });
+  assert.equal(androidNav.length, 1);
+  assert.ok(androidNav[0].includes("/go/store-android"));
+  assert.ok(androidNav[0].includes("utm_content=landing_home_floating"));
+
+  const desktopNav: string[] = [];
+  const alerts: string[] = [];
+  deeplinkToApp("", "landing_home_header", {
+    userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+    navigate: (url) => desktopNav.push(url),
+    alertFn: (msg) => alerts.push(msg),
+    trackFn: (() => ({ promise: Promise.resolve() })) as never,
+    fireXFn: () => null,
+  });
+  assert.equal(alerts.length, 1);
+  assert.equal(desktopNav.length, 1);
+  assert.ok(desktopNav[0].includes("/go/store-ios"));
+  assert.ok(desktopNav[0].includes("utm_content=landing_home_header"));
 });

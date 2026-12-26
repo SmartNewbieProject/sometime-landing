@@ -7,7 +7,7 @@ export function DesktopDownloadQrSection() {
   return (
     <aside
       aria-labelledby="desktop-download-qr-heading"
-      className="mt-8 hidden items-center gap-4 border-t border-[#EEE8FF] pt-6 lg:flex"
+      className="mt-8 hidden items-center gap-4 border-t border-[#E5E8EB] pt-6 lg:flex"
     >
       <a
         href={DESKTOP_DOWNLOAD_QR_URL}
