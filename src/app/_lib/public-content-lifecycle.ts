@@ -24,6 +24,11 @@ export type PublicContentLifecycle = {
 };
 
 const LIFECYCLE_BY_CARD_NEWS_ID = {
+  // Source body states the 2026-10-06 ~ 2026-10-08 Hanbat festival event dates.
+  "01a1059c-d2ed-7419-ab68-c0f60753a586": {
+    intent: "campaign",
+    archive: { label: "종료된 행사", endedOn: "2026-10-08" },
+  },
   // Source title and body state the 2026-09-05 event date.
   "01a06231-88c0-78c6-845c-f1806bb15ebb": {
     intent: "campaign",

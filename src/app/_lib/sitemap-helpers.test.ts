@@ -14,6 +14,8 @@ import {
 test("static sitemap dates are explicit stable content versions", () => {
   assert.equal(STATIC_SITEMAP_LASTMOD["/stories"], "2026-09-08T00:00:00+09:00");
   for (const refreshedPath of [
+    "/about",
+    "/smartnewb",
     "/faq",
     "/download",
     "/college-meeting",

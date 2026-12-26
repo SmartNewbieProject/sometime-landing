@@ -4,6 +4,13 @@ import { getCardNewsLifecycle } from "./public-content-lifecycle";
 
 test("fixed-date campaigns use source dates and remain visible as archives", () => {
   assert.deepEqual(
+    getCardNewsLifecycle("01a1059c-d2ed-7419-ab68-c0f60753a586"),
+    {
+      intent: "campaign",
+      archive: { label: "종료된 행사", endedOn: "2026-10-08" },
+    },
+  );
+  assert.deepEqual(
     getCardNewsLifecycle("01a06231-88c0-78c6-845c-f1806bb15ebb"),
     {
       intent: "campaign",

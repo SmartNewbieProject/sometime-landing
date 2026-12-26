@@ -85,7 +85,7 @@ export default async function CardNewsDetailPage({ params }: PageProps) {
   const description = textExcerpt(item.description ?? item.subtitle ?? item.body);
   const path = `/card-news/${item.id}`;
   const sectionLabel = item.layoutMode === "longform" ? "롱폼" : "카드뉴스";
-  const showStoreCta = !lifecycle.archive && !isOperationalNotice;
+  const showStoreCta = !lifecycle.archive && !lifecycle.scopeReview && !isOperationalNotice;
 
   return (
     <ContentShell>
@@ -158,7 +158,7 @@ export default async function CardNewsDetailPage({ params }: PageProps) {
             })).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).map((section, index) => (
               <section
                 key={section.id ?? section.sortOrder ?? index}
-                className="mx-auto max-w-[680px] border-b border-[#EEE8FF] pb-6"
+                className="mx-auto max-w-[680px] border-b border-[#E5E8EB] pb-6"
               >
                 {section.imageUrl ? (
                   <div className="mb-5">

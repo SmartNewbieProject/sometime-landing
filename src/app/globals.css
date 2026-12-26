@@ -173,11 +173,16 @@ button {
 }
 
 .public-markdown a {
-  color: #5b35b5;
+  color: #191f28;
   font-weight: 600;
   text-decoration: underline;
+  text-decoration-color: #b0b8c1;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+}
+
+.public-markdown a:hover {
+  text-decoration-color: #191f28;
 }
 
 .public-markdown blockquote {
@@ -214,8 +219,8 @@ button {
   max-width: 100%;
   overflow-x: auto;
   border-radius: 12px;
-  border: 1px solid #eee8ff;
-  background: #fcfaff;
+  border: 1px solid #e5e8eb;
+  background: #ffffff;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -228,24 +233,24 @@ button {
 }
 
 .public-markdown thead {
-  background: #f4f0ff;
+  background: #f8f9fa;
 }
 
 .public-markdown th {
   padding: 14px 16px;
-  color: #5b35b5;
+  color: #191f28;
   font-weight: 700;
   font-size: 13px;
   letter-spacing: -0.01em;
-  border-bottom: 1px solid #e4dbf7;
+  border-bottom: 1px solid #e5e8eb;
   white-space: nowrap;
 }
 
 .public-markdown td {
   padding: 14px 16px;
-  color: #444;
+  color: #333d4b;
   font-weight: 500;
-  border-bottom: 1px solid #f0ebfa;
+  border-bottom: 1px solid #f2f4f6;
   vertical-align: top;
 }
 
@@ -254,7 +259,7 @@ button {
 }
 
 .public-markdown tbody tr:hover td {
-  background: rgba(122, 74, 226, 0.04);
+  background: #f8f9fa;
 }
 
 .public-markdown ol {
@@ -268,10 +273,10 @@ button {
 
 .public-markdown code {
   border-radius: 6px;
-  background: #f4f0ff;
+  background: #f2f4f6;
   padding: 0.1em 0.4em;
   font-size: 0.9em;
-  color: #5b35b5;
+  color: #191f28;
 }
 
 .sr-only {

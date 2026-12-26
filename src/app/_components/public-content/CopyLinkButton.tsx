@@ -24,7 +24,7 @@ export function CopyLinkButton() {
       <button
         type="button"
         onClick={copy}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[#625A68] transition-colors duration-150 hover:bg-[#F4F0FF] hover:text-[#5B35B5]"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[#4E5968] transition-colors duration-150 hover:bg-[#F2F4F6] hover:text-[#191F28]"
       >
         <span className="sr-only">이 글 링크 복사</span>
         {status === "copied" ? (
