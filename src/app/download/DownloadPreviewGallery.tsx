@@ -3,7 +3,7 @@ import Image from "next/image";
 const previews = [
   { name: "02-profile-interests", label: "프로필과 취향", alt: "사진 너머, 취향까지 궁금해. 카페·독서·영화 관심사를 담은 가상 프로필 예시", disclosure: "가상 프로필·대화 예시 · 인물은 AI 생성 이미지입니다." },
   { name: "03-privacy-settings", label: "매칭 제외 설정", alt: "아는 사이는 설정으로 제외. 같은 학과·학교 매칭 제외와 연락처 차단 설정 예시", disclosure: "화면의 설정 상태는 이해를 돕기 위한 예시입니다." },
-  { name: "04-university-verification", label: "대학 인증", alt: "대학생인지 먼저 확인해요. 학생증·재학증명서 또는 학교 이메일 인증 방법 선택 구성 예시", disclosure: "앱 소스에 기반한 인증 방법 선택 화면의 구성 예시입니다." },
+  { name: "04-university-verification", label: "대학 인증", alt: "대학생인지 먼저 확인해요. 학생증·재학증명서·졸업증명서·직장 서류 인증(선택적 신뢰 배지) 방법 선택 구성 예시", disclosure: "앱 소스에 기반한 인증 방법 선택 화면의 구성 예시입니다." },
   { name: "05-matching-reason", label: "매칭된 이유", alt: "우리, 어떤 점이 잘 맞을까요? 카페·독서·영화 취향을 바탕으로 한 가상의 매칭 이유와 편지 예시", disclosure: "프로필·대화·매칭 이유·키워드는 예시이며, 인물은 AI 생성 이미지입니다." },
   { name: "06-conversation", label: "관심에서 대화로", alt: "마음이 통하면, 대화로 이어져요. 독서와 카페에 관한 가상 대화 예시", disclosure: "가상 프로필·대화 예시 · 인물은 AI 생성 이미지입니다." },
 ] as const;

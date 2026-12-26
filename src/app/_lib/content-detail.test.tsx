@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import CardNewsPage, { generateMetadata } from "../card-news/[id]/page";
 import CommunityPage from "../community/[id]/page";
+import DownloadPage from "../download/page";
+import FaqPage from "../faq/page";
 import MbtiHub, { metadata as mbtiMetadata } from "../mbti-compatibility/page";
 import MbtiSlugPage from "../mbti-compatibility/[slug]/page";
 import BlockAcquaintancesPage, {
@@ -21,6 +23,9 @@ import UniversityPage, { generateMetadata as universityMetadata } from "../unive
 import VerificationPage from "../verification/page";
 import { NAVER_TABLE_RECOVERIES } from "./naver-table-recovery";
 import { ContentMedia } from "../_components/public-content/ContentMedia";
+import { resolveDeeplinkStore } from "./utils";
+import DownloadSection from "../_components/desktop/DownloadSection";
+import Seventh from "../_components/mobile/section/Seventh";
 
 function renderDetail(element: ReactNode) {
   return renderToStaticMarkup(<PathnameContext.Provider value="/card-news">{element}</PathnameContext.Provider>);
@@ -484,4 +489,120 @@ test("/university/[code] renders direct /campus/[slug] and /meal links for expan
     assert.ok(html.includes(sample.regionLabel), sample.code);
     mock.mock.restore();
   }
+});
+
+test("/card-news/[id] suppresses CTA on operational notices and shows ContextualStoreCta on noticeHtml editorial articles", async (t) => {
+  let payload: Record<string, unknown> = {};
+  t.mock.method(globalThis, "fetch", async () => Response.json(payload));
+
+  // 1) Operational policy notice (markdown, no noticeHtml) must NEVER render acquisition CTA
+  payload = {
+    id: "01a26495-2310-78e4-9a23-b7bf97e86178",
+    title: "신고·제재 기록 보관 기간을 바꿨어요",
+    layoutMode: "longform",
+    publishedAt: "2026-12-11T10:10:30.293Z",
+    body: "운영 정책 변경 안내 본문입니다.",
+    noticeHtml: null,
+  };
+  const noticeHtml = renderDetail(
+    await CardNewsPage({ params: Promise.resolve({ id: String(payload.id) }) }),
+  );
+  assert.ok(!noticeHtml.includes("data-cta-intent="), "policy notice must not render ContextualStoreCta");
+  assert.ok(!noticeHtml.includes("data-mobile-store-sticky="), "policy notice must not render mobile sticky CTA");
+  assert.ok(!noticeHtml.includes("/go/store-"), "policy notice must not render /go/store-* links");
+  assert.ok(noticeHtml.includes('href="mailto:notify@smartnewb.com"'), "policy notice end action routes to support");
+
+  // 2) Unlisted operational notice caught by title pattern must also suppress CTA
+  payload = {
+    id: "unlisted-privacy-notice-id",
+    title: "개인정보처리방침에 종교 항목 안내를 추가했어요",
+    layoutMode: "longform",
+    publishedAt: "2026-12-12T00:00:00.000Z",
+    body: "개인정보처리방침 개정 안내입니다.",
+    noticeHtml: null,
+  };
+  const unlistedNoticeHtml = renderDetail(
+    await CardNewsPage({ params: Promise.resolve({ id: String(payload.id) }) }),
+  );
+  assert.ok(!unlistedNoticeHtml.includes("data-cta-intent="), "unlisted privacy notice must not render CTA");
+  assert.ok(!unlistedNoticeHtml.includes("/go/store-"), "unlisted privacy notice must not render /go/store-* links");
+
+  // 3) High-intent commercial/editorial article using rich noticeHtml MUST show ContextualStoreCta + sticky + utm_content
+  payload = {
+    id: "01a1772e-e16f-7eaf-8127-d7bcf99d3d26",
+    title: "한일 매칭·일본인 소개팅, 자동 번역으로 시작하는 방법",
+    layoutMode: "longform",
+    publishedAt: "2026-10-26T07:56:44.412Z",
+    body: "한일 매칭 자동 번역 가이드 본문입니다.",
+    noticeHtml: {
+      safeHtml: "<section><h2>한일 매칭 시작하기</h2><p>자동 번역으로 편하게 대화해요.</p></section>",
+      safeCss: "",
+      revision: 6,
+      policyVersion: 1,
+      country: "kr",
+      allowedImagePrefixes: ["https://dtdm4q9j639e3.cloudfront.net/card-news/notices/"],
+    },
+  };
+  const commercialHtml = renderDetail(
+    await CardNewsPage({ params: Promise.resolve({ id: String(payload.id) }) }),
+  );
+  assert.ok(commercialHtml.includes("<iframe"), "noticeHtml article still renders NoticeHtmlFrame");
+  assert.equal((commercialHtml.match(/data-cta-intent=/g) ?? []).length, 1);
+  assert.equal((commercialHtml.match(/data-mobile-store-sticky=/g) ?? []).length, 1);
+  assert.ok(
+    commercialHtml.includes("utm_content=landing_content_detail%3Acard-news-01a1772e-e16f-7eaf-8127-d7bcf99d3d26"),
+  );
+  assert.ok(
+    commercialHtml.includes("utm_content=landing_content_sticky%3Acard-news-01a1772e-e16f-7eaf-8127-d7bcf99d3d26"),
+  );
+});
+
+test("/faq renders neutral contextual StoreInstallCta with mobile sticky bar and no purple surfaces/text", () => {
+  const html = renderDetail(<FaqPage />);
+  assert.ok(html.includes('"@type":"FAQPage"'));
+  assert.ok(html.includes("utm_content=landing_public_guide%3Afaq-hub"));
+  assert.ok(html.includes("utm_content=landing_content_sticky%3Afaq-hub"));
+  assert.equal((html.match(/data-mobile-store-sticky=/g) ?? []).length, 1);
+  assert.ok(!html.includes("text-[#5B35B5]"), "/faq must not use purple text");
+  assert.ok(!html.includes("bg-[#F4F0FF]"), "/faq must not use purple card/chip surfaces");
+  assert.ok(!html.includes("학교 이메일"), "/faq must not mention retired school email");
+});
+
+test("/download uses official verification policy copy with zero retired 학교 이메일 and /go/store-* attribution", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      results: [
+        {
+          averageUserRating: 4.5,
+          userRatingCount: 600,
+          trackViewUrl: "https://apps.apple.com/kr/app/id6746120889",
+        },
+      ],
+    }),
+  );
+  const html = renderDetail(await DownloadPage());
+  assert.ok(!html.includes("학교 이메일"), "/download must not contain retired 학교 이메일");
+  assert.ok(!html.includes("학교 메일"), "/download must not contain retired 학교 메일");
+  assert.ok(
+    html.includes("학생증·재학증명서·졸업증명서·직장 서류 인증(선택적 신뢰 배지)"),
+    "/download must state official verification policy",
+  );
+  assert.ok(html.includes("utm_content=landing_download_hub"));
+  assert.ok(html.includes("utm_content=landing_download_final"));
+});
+
+test("home store CTA sections and deeplink resolver route through /go/store-* attribution", () => {
+  const desktopFooter = renderDetail(<DownloadSection />);
+  assert.ok(desktopFooter.includes("/go/store-ios"));
+  assert.ok(desktopFooter.includes("/go/store-android"));
+  assert.ok(desktopFooter.includes("utm_content=landing_home_footer"));
+
+  const mobileBottom = renderDetail(<Seventh />);
+  assert.ok(mobileBottom.includes("/go/store-ios"));
+  assert.ok(mobileBottom.includes("/go/store-android"));
+  assert.ok(mobileBottom.includes("utm_content=landing_home_mobile"));
+
+  assert.equal(resolveDeeplinkStore("Mozilla/5.0 (Linux; Android 14)"), "android");
+  assert.equal(resolveDeeplinkStore("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"), "ios");
+  assert.equal(resolveDeeplinkStore("Mozilla/5.0 (Macintosh; Intel Mac OS X)"), "ios");
 });

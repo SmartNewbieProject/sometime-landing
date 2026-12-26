@@ -31,12 +31,12 @@ export const STATIC_SITEMAP_LASTMOD = {
   "/ja": "2026-11-23T00:00:00+09:00",
   "/ja/korean-language-exchange": "2026-11-23T00:00:00+09:00",
   "/ja/safety": "2026-11-23T00:00:00+09:00",
-  "/download": "2026-09-08T00:00:00+09:00",
+  "/download": "2026-12-27T00:00:00+09:00",
   "/university": "2026-12-27T00:00:00+09:00",
 } as const;
 
 const OPERATIONAL_NOTICE_TITLE_PATTERN =
-  /이용약관|개인정보처리방침|환불\s*정책\s*개정|약관이\s*이렇게\s*바뀌|약관에\s*적었어요|대규모\s*업데이트|피드백\s*업데이트/;
+  /이용약관|개인정보처리방침|환불\s*정책\s*개정|약관이\s*이렇게\s*바뀌|약관에\s*적었어요|대규모\s*업데이트|피드백\s*업데이트|신고·제재\s*기록\s*보관\s*기간|기록\s*보관\s*기간을?\s*바꿨|정책\s*변경\s*안내|(?:차감|이용)\s*오류(?:\s*및\s*보상)?\s*안내/;
 
 export function isOperationalNoticeTitle(title?: string | null): boolean {
   if (!title) return false;

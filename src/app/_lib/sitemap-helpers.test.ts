@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   getStaticSitemapLastmod,
+  isOperationalNoticeTitle,
   isSitemapBlogSlug,
   maxLastmod,
   resolveContentLastmod,
@@ -11,9 +12,10 @@ import {
 } from "./sitemap-helpers";
 
 test("static sitemap dates are explicit stable content versions", () => {
-  assert.equal(STATIC_SITEMAP_LASTMOD["/download"], "2026-09-08T00:00:00+09:00");
   assert.equal(STATIC_SITEMAP_LASTMOD["/stories"], "2026-09-08T00:00:00+09:00");
   for (const refreshedPath of [
+    "/faq",
+    "/download",
     "/college-meeting",
     "/reviews",
     "/safety",
@@ -30,6 +32,20 @@ test("static sitemap dates are explicit stable content versions", () => {
   }
   assert.equal(UNIVERSITY_SITEMAP_LIMIT, 40);
   assert.equal(UNIVERSITY_SITEMAP_MIN_VERIFIED_COUNT, 20);
+});
+
+test("isOperationalNoticeTitle flags policy/retention/error notices without blocking editorial articles", () => {
+  assert.equal(isOperationalNoticeTitle("신고·제재 기록 보관 기간을 바꿨어요"), true);
+  assert.equal(isOperationalNoticeTitle("개인정보처리방침에 종교 항목 안내를 추가했어요"), true);
+  assert.equal(isOperationalNoticeTitle("1:1 약속이 생겼어요 · 이용약관·환불 정책 개정 안내"), true);
+  assert.equal(isOperationalNoticeTitle("썸타임 구슬 정책 변경 안내"), true);
+  assert.equal(isOperationalNoticeTitle("무료 좋아요 차감 오류 및 보상 안내"), true);
+  assert.equal(isOperationalNoticeTitle("한일 매칭·일본인 소개팅, 자동 번역으로 시작하는 방법"), false);
+  assert.equal(isOperationalNoticeTitle("소개팅 앱 프로필 사진, 자연스럽게 준비하는 법 (사진메이커)"), false);
+  assert.equal(
+    isOperationalNoticeTitle("[운영진 레터] 성비, 과금 구조, 재도전권 기준까지—썸타임이 모두 솔직하게 답변드립니다."),
+    false,
+  );
 });
 
 test("resolveContentLastmod prefers updatedAt over publishedAt", () => {

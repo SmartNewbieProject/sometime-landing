@@ -28,6 +28,10 @@ test("fixed-date campaigns use source dates and remain visible as archives", () 
 
 test("customer and legal notices are classified without being hidden", () => {
   assert.deepEqual(
+    getCardNewsLifecycle("01a26495-2310-78e4-9a23-b7bf97e86178"),
+    { intent: "notice" },
+  );
+  assert.deepEqual(
     getCardNewsLifecycle("01a0122f-ad89-7163-b359-4c4e49ae3ba0"),
     { intent: "notice" },
   );

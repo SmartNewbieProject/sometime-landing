@@ -30,6 +30,7 @@ const LIFECYCLE_BY_CARD_NEWS_ID = {
     archive: { label: "종료된 행사", endedOn: "2026-09-05" },
   },
   // Consumer-facing legal and operational notices remain public records.
+  "01a26495-2310-78e4-9a23-b7bf97e86178": { intent: "notice" },
   "01a0122f-ad89-7163-b359-4c4e49ae3ba0": { intent: "notice" },
   "019fc652-600c-7864-812c-e603e791e9af": { intent: "notice" },
   "019fbd19-4538-770b-ad58-2b8c92c221d6": { intent: "notice" },

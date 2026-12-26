@@ -77,7 +77,7 @@ export default function First() {
           onClick={() => {
             sendGTMEvent({ event: "click_download" });
 
-            deeplinkToApp("");
+            deeplinkToApp("", "landing_home_mobile");
           }}
           whileTap={{ scale: 0.95 }}
           className="w-[144px] mb-24 h-[38px] flex items-center justify-center bg-[#D9C7FF] rounded-[12px] z-10 text-white font-semibold leading-[14px] text-[16px]"

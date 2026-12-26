@@ -1,29 +1,34 @@
 "use client";
 
 import { track } from "@amplitude/analytics-browser";
+import { trackStoreCtaClick } from "./store-cta-tracking";
+import { type Store, type StoreCtaSurface } from "./store-links";
 import { fireXDownloadEvent } from "./x-pixel";
 
-export function deeplinkToApp(deepLinkValue: string) {
+export function resolveDeeplinkStore(userAgent: string): Store {
+  return /android/i.test(userAgent) ? "android" : "ios";
+}
+
+export function deeplinkToApp(
+  _deepLinkValue: string,
+  surface: StoreCtaSurface = "landing_home_mobile",
+) {
   let didRedirect = false;
   const userAgent = navigator.userAgent.toLowerCase();
   const isAndroid = /android/.test(userAgent);
   const isIOS = /iphone|ipad|ipod/.test(userAgent);
   const isMobile = isAndroid || isIOS;
-
-  // const schemeUrl = `myapp://?deep_link_value=${deepLinkValue}`;
-  const fallbackUrl = getFallbackUrl();
+  const store = resolveDeeplinkStore(userAgent);
 
   if (!isMobile) {
     alert("모바일 기기에서만 실행 가능한 기능입니다. 모바일로 접속해주세요.");
 
     fireXDownloadEvent({ platform: "app_store", location: "Desktop" });
-    window.location.href =
-      "https://apps.apple.com/kr/app/썸타임-지역-대학생-소개팅/id6746120889";
+    window.location.href = trackStoreCtaClick({ store: "ios", surface });
     return;
   }
 
-  // 앱 이동 시도
-  // window.location.href = schemeUrl;
+  const fallbackUrl = trackStoreCtaClick({ store, surface });
 
   // 앱으로 이동했는지 감지
   window.onblur = () => {
@@ -67,17 +72,5 @@ export function deeplinkToApp(deepLinkValue: string) {
     setTimeout(() => {
       window.location.href = fallbackUrl;
     }, 3000);
-  }
-}
-
-function getFallbackUrl() {
-  const userAgent = navigator.userAgent.toLowerCase();
-  if (/android/.test(userAgent)) {
-    return "https://play.google.com/store/apps/details?id=com.smartnewb.sometimes";
-  } else if (/iphone|ipad|ipod/.test(userAgent)) {
-    return "https://apps.apple.com/kr/app/썸타임-지역-대학생-소개팅/id6746120889";
-  } else {
-    alert("해당 기능은 스마트폰에서만 사용 가능합니다.");
-    return "https://apps.apple.com/kr/app/썸타임-지역-대학생-소개팅/id6746120889";
   }
 }

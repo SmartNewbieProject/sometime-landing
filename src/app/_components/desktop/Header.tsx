@@ -54,7 +54,7 @@ export default function Header() {
               });
               sendGTMEvent({ event: "click_app" });
 
-              deeplinkToApp("");
+              deeplinkToApp("", "landing_home_header");
             }}
           />
           <div className="hidden sm:block">

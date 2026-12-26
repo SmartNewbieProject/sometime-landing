@@ -64,8 +64,10 @@ test("home proof copy stays in 해요체 and keeps the allowed facts", () => {
   assert.equal(HOME_PROOF_TITLE, "가입 전에 다들 궁금해하는 것");
   assert.equal(
     HOME_PROOF_VERIFICATION_BODY,
-    "가입할 때 학교 고르고, 학교 메일이나 학생증·재학증명서로 인증하면 끝이에요.",
+    "학생증·재학증명서·졸업증명서·직장 서류 인증(선택적 신뢰 배지)으로 소속을 확인할 수 있어요.",
   );
+  assert.ok(!HOME_PROOF_VERIFICATION_BODY.includes("학교 메일"));
+  assert.ok(!HOME_PROOF_VERIFICATION_BODY.includes("학교 이메일"));
   assert.equal(HOME_PROOF_MATCHING_BODY, "매칭이 열릴 때마다 한 명씩 무료로 추천해 줘요.");
 });
 

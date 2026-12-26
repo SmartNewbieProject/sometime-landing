@@ -21,7 +21,7 @@ const FloatingButton = () => {
       label: "앱으로 이동",
       id: 1,
       Icon: GoApp,
-      onClick: () => deeplinkToApp(""),
+      onClick: () => deeplinkToApp("", "landing_home_floating"),
     },
     {
       label: "로그인 및 회원가입",
