@@ -5,9 +5,11 @@ import {
   buildUniversityFaqs,
   buildUniversityRegionalContext,
   buildUniversityRelatedLinks,
+  CAMPUS_REGION_SLUG_BY_CODE,
   CAMPUS_SEO_SLUG_BY_CODE,
   UNIVERSITY_PROOF_FACTS,
 } from "./university-aeo";
+import { UNIVERSITY_REGION_LABELS } from "./university-display";
 
 test("buildUniversityCampusLinks maps flagship university codes to canonical some-in-univ.com/campus", () => {
   const kaist = buildUniversityCampusLinks({ code: "KAIST", displayName: "KAIST" });
@@ -136,8 +138,19 @@ test("buildUniversityCampusLinks resolves expanded nationwide universities, over
     ["73096000", "aygysu", "AYG", "gyeonggi"],
     ["stdhdbeaaaa", "cchsu", "CCN", "gangwon"],
     ["ICNYonsei-IC", "icnyonsei-ic", "ICN", "incheon"],
-    ["DKJE", "gjue", "GWJ", "gwangju"],
+    ["DKJE", "gjue", "DJN", "daejeon"],
     ["zzkma", "zzkma", "SEL", "seoul"],
+    ["JJGNU", "jjgnu", "JJE", "gyeongnam"],
+    ["SCHSCNU", "schscnu", "SCH", "jeonnam"],
+    ["stdfbaajaaa", "stdfbaajaaa", "MKP", "jeonnam"],
+    ["GNGGNGGNG", "gnggnggng", "GNG", "gangwon"],
+    ["WJYSMU", "wjysmu", "WJU", "gangwon"],
+    ["GJODGUW", "gjodguw", "GJO", "gyeongbuk"],
+    ["IKSWKU", "ikswku", "IKS", "jeonbuk"],
+    ["CGJKKUG", "cgjkkug", "CGJ", "chungbuk"],
+    ["SSNHSU", "ssnhsu", "SSN", "chungnam"],
+    ["73085000", "swnssc", "HWS", "gyeonggi"],
+    ["HIU_SJ", "hiu-sj", "sjg", "sejong"],
   ] as const) {
     const links = buildUniversityCampusLinks({ code, displayName: code, region });
     assert.equal(links.length, 3, code);
@@ -147,8 +160,80 @@ test("buildUniversityCampusLinks resolves expanded nationwide universities, over
   }
 
   for (const unsafe of ["", "   ", "constructor", "toString", "__proto__"]) {
-    const fallback = buildUniversityCampusLinks({ code: unsafe, displayName: "테스트대" });
+    const fallback = buildUniversityCampusLinks({ code: unsafe, displayName: "테스트대", region: unsafe });
     assert.equal(fallback.length, 1, unsafe);
     assert.equal(fallback[0].href, "https://some-in-univ.com/campus", unsafe);
+  }
+});
+
+test("CAMPUS_REGION_SLUG_BY_CODE and UNIVERSITY_REGION_LABELS cover all 69 canonical KR region codes across 17 verified hubs", () => {
+  const verifiedRegionHubs = new Set([
+    "seoul",
+    "busan",
+    "daegu",
+    "incheon",
+    "gwangju",
+    "daejeon",
+    "ulsan",
+    "sejong",
+    "gyeonggi",
+    "gangwon",
+    "chungbuk",
+    "chungnam",
+    "jeonbuk",
+    "jeonnam",
+    "gyeongbuk",
+    "gyeongnam",
+    "jeju",
+  ]);
+  const aeoCodes = Object.keys(CAMPUS_REGION_SLUG_BY_CODE).sort();
+  const displayCodes = Object.keys(UNIVERSITY_REGION_LABELS).sort();
+  assert.equal(aeoCodes.length, 69);
+  assert.deepEqual(aeoCodes, displayCodes);
+
+  const coveredHubs = new Set<string>();
+  for (const code of aeoCodes) {
+    const info = CAMPUS_REGION_SLUG_BY_CODE[code];
+    assert.ok(verifiedRegionHubs.has(info.slug), `unexpected region hub slug for ${code}: ${info.slug}`);
+    coveredHubs.add(info.slug);
+  }
+  assert.equal(coveredHubs.size, 17);
+});
+
+test("buildUniversityRegionalContext strips 특별자치시/특별자치도 cleanly and buildUniversityRelatedLinks treats Gyeonggi city codes as capital area", () => {
+  const sejong = buildUniversityRegionalContext({
+    displayName: "홍익대학교 세종캠퍼스",
+    region: "SJG",
+    regionLabel: UNIVERSITY_REGION_LABELS.SJG,
+  });
+  assert.equal(sejong.shortRegion, "세종");
+  assert.equal(sejong.metaTitleSuffix, "세종 대학생 소개팅 앱 추천·학교 인증");
+  assert.doesNotMatch(sejong.heading, /세종특별자치/);
+
+  const anyang = buildUniversityRegionalContext({
+    displayName: "연성대학교",
+    region: "AYG",
+    regionLabel: UNIVERSITY_REGION_LABELS.AYG,
+  });
+  assert.equal(anyang.shortRegion, "안양");
+
+  for (const capitalCity of ["SEL", "KYG", "ICN", "AYG", "SWN", "HWS", "SGN", "YGN", "UJB"]) {
+    const links = buildUniversityRelatedLinks({ region: capitalCity });
+    assert.ok(
+      links.some((l) => l.href === "/dating-app-ranking"),
+      `capital city ${capitalCity} should link to /dating-app-ranking`,
+    );
+    assert.ok(
+      !links.some((l) => l.href === "/blog/regional-univ-dating-app-guide"),
+      `capital city ${capitalCity} should not be classified as non-capital`,
+    );
+  }
+
+  for (const regionalCity of ["JJE", "SCH", "MKP", "GNG", "WJU", "GJO", "IKS", "SJG"]) {
+    const links = buildUniversityRelatedLinks({ region: regionalCity });
+    assert.ok(
+      links.some((l) => l.href === "/blog/regional-univ-dating-app-guide"),
+      `regional city ${regionalCity} should link to regional guide`,
+    );
   }
 });

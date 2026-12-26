@@ -25,7 +25,7 @@ import {
   UNIVERSITY_PROOF_FACTS,
 } from "../../_lib/university-aeo";
 import { canonicalUniversityPath } from "../../_lib/university-canonical";
-import { UNIVERSITY_REGION_LABELS, universityDisplayName } from "../../_lib/university-display";
+import { getUniversityRegionLabel, universityDisplayName } from "../../_lib/university-display";
 
 type PageProps = { params: Promise<{ code: string }> };
 
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (canonicalPath) return { alternates: { canonical: canonicalPath }, robots: { index: false, follow: true } };
 
   const displayName = universityDisplayName(data.university);
-  const regionLabel = data.university.region ? UNIVERSITY_REGION_LABELS[data.university.region] : undefined;
+  const regionLabel = getUniversityRegionLabel(data.university.region);
   const regional = buildUniversityRegionalContext({
     displayName,
     region: data.university.region,
@@ -67,7 +67,7 @@ export default async function UniversityPage({ params }: PageProps) {
 
   const { university } = data;
   const path = `/university/${encodeURIComponent(university.code)}`;
-  const regionLabel = university.region ? UNIVERSITY_REGION_LABELS[university.region] : undefined;
+  const regionLabel = getUniversityRegionLabel(university.region);
   const displayName = universityDisplayName(university);
   const regional = buildUniversityRegionalContext({
     displayName,
