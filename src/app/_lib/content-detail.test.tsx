@@ -9,6 +9,7 @@ import MbtiHub, { metadata as mbtiMetadata } from "../mbti-compatibility/page";
 import BlockAcquaintancesPage, {
   metadata as blockMetadata,
 } from "../block-acquaintances/page";
+import BlogIndexPage from "../blog/page";
 import BlogPage, { generateMetadata as blogMetadata } from "../blog/[slug]/page";
 import { NAVER_TABLE_RECOVERIES } from "./naver-table-recovery";
 import { ContentMedia } from "../_components/public-content/ContentMedia";
@@ -138,12 +139,26 @@ test("block-acquaintances renders direct answer, 7-app comparison table, compari
       const rendered = await (node.type as (props: unknown) => Promise<unknown>)(node.props);
       return resolveAsync(rendered);
     }
-    const props = node.props as { children?: unknown };
-    if (props && "children" in props) {
-      const children = await resolveAsync(props.children);
-      return Array.isArray(children)
-        ? cloneElement(node, undefined, ...(children as ReactNode[]))
-        : cloneElement(node, undefined, children as ReactNode);
+    const props = node.props as Record<string, unknown>;
+    if (props && typeof props === "object") {
+      const nextProps: Record<string, unknown> = {};
+      let changed = false;
+      for (const [k, v] of Object.entries(props)) {
+        if (k === "children") continue;
+        if (isValidElement(v) || Array.isArray(v)) {
+          nextProps[k] = await resolveAsync(v);
+          changed = true;
+        }
+      }
+      if ("children" in props) {
+        const children = await resolveAsync(props.children);
+        return Array.isArray(children)
+          ? cloneElement(node, changed ? nextProps : undefined, ...(children as ReactNode[]))
+          : cloneElement(node, changed ? nextProps : undefined, children as ReactNode);
+      }
+      if (changed) {
+        return cloneElement(node, nextProps);
+      }
     }
     return node;
   }
@@ -158,6 +173,17 @@ test("block-acquaintances renders direct answer, 7-app comparison table, compari
   assert.ok(html.includes('id="block-comparison"'));
   assert.ok(html.includes('id="block-faq"'));
   assert.ok(html.includes('"@type":"FAQPage"'));
+  assert.ok(html.includes('role="region"'));
+  assert.ok(html.includes('tabindex="0"'));
+  assert.ok(html.includes("App Store·Google Play 공식 설명"));
+  // AEO & UX hierarchy: comparison table sits directly after direct answer (before sections, links, and store CTA)
+  const tableIdx = html.indexOf('id="block-comparison"');
+  const sectionIdx = html.indexOf('id="contact-block"');
+  const faqIdx = html.indexOf('id="block-faq"');
+  const linksIdx = html.indexOf("바로가기와 관련 안내");
+  const ctaIdx = html.indexOf("공식 스토어에서 썸타임을 시작하세요");
+  assert.ok(tableIdx > 0 && tableIdx < sectionIdx, "comparison table must precede how-to sections");
+  assert.ok(sectionIdx < faqIdx && faqIdx < linksIdx && linksIdx < ctaIdx, "FAQ must precede related links and store CTA");
   for (const appName of [
     "썸타임 (Sometime)",
     "클럽트웬티",
@@ -178,4 +204,46 @@ test("block-acquaintances renders direct answer, 7-app comparison table, compari
   ]) {
     assert.ok(html.includes(href), `missing link ${href}`);
   }
+});
+
+test("BlogPage FAQPage JSON-LD strips inline markdown links to match visible text", async (t) => {
+  const article = {
+    id: "blog-faq-md",
+    slug: "tinder-vs-sometime",
+    title: "틴더 vs 썸타임 비교",
+    category: "tips",
+    publishedAt: "2026-12-26T18:03:27.632Z",
+    content:
+      "본문 요약이에요.\n\n## 자주 묻는 질문\n\n### 지인 차단은 어떻게 다른가요?\n세부 기준은 [지인 차단 안내](/block-acquaintances)에서 볼 수 있어요.",
+    seo: { metaTitle: "틴더 vs 썸타임 비교", metaDescription: "비교 설명" },
+  };
+  t.mock.method(globalThis, "fetch", async (input: string | URL | Request) =>
+    Response.json(String(input).includes("?limit=") ? { items: [] } : article),
+  );
+  const html = renderDetail(
+    await BlogPage({ params: Promise.resolve({ slug: article.slug }) }),
+  );
+  assert.ok(html.includes('"@type":"FAQPage"'));
+  assert.ok(html.includes("세부 기준은 지인 차단 안내에서 볼 수 있어요."));
+  assert.ok(!html.includes("[지인 차단 안내](/block-acquaintances)"));
+  assert.ok(html.includes("2026년 12월 27일"));
+});
+
+test("BlogIndexPage sorts dated posts newest-first ahead of undated articles", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      items: [
+        { id: "u1", slug: "undated-1", title: "UNDATED_ONE", category: "tips", publishedAt: null },
+        { id: "d1", slug: "older", title: "OLDER_POST", category: "tips", publishedAt: "2026-11-23T09:12:06.000Z" },
+        { id: "d2", slug: "newest", title: "NEWEST_POST", category: "tips", publishedAt: "2026-12-26T18:03:27.000Z" },
+      ],
+    }),
+  );
+  const html = renderDetail(
+    await BlogIndexPage({ searchParams: Promise.resolve({}) }),
+  );
+  const newestIdx = html.indexOf("NEWEST_POST");
+  const olderIdx = html.indexOf("OLDER_POST");
+  const undatedIdx = html.indexOf("UNDATED_ONE");
+  assert.ok(newestIdx > 0 && olderIdx > newestIdx && undatedIdx > olderIdx);
 });

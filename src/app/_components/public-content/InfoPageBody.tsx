@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { isOtherAppPath } from "@/app/_lib/other-app-paths";
 import { ContentBreadcrumb } from "./ContentBreadcrumb";
@@ -20,6 +21,8 @@ type InfoPageBodyProps = {
   title: string;
   answer: string[];
   sections: InfoSection[];
+  beforeSections?: ReactNode;
+  afterSections?: ReactNode;
   links?: InfoLink[];
   breadcrumbLabel: string;
   storeCtaSurface?: StoreCtaSurface;
@@ -33,6 +36,8 @@ export function InfoPageBody({
   title,
   answer,
   sections,
+  beforeSections,
+  afterSections,
   links,
   breadcrumbLabel,
   storeCtaSurface,
@@ -56,6 +61,8 @@ export function InfoPageBody({
           </div>
         }
       />
+
+      {beforeSections ? <div className="mb-12">{beforeSections}</div> : null}
 
       <div className="space-y-12">
         {sections.map((section) => (
@@ -86,6 +93,8 @@ export function InfoPageBody({
           </section>
         ))}
       </div>
+
+      {afterSections ? <div className="mt-12 sm:mt-14">{afterSections}</div> : null}
 
       {links && links.length > 0 && (
         <section className="mt-12 border-t border-[#EEE8FF] pt-8 sm:mt-14">

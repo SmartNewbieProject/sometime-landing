@@ -13,8 +13,10 @@ import { READING_BODY, READING_H2, READING_LINK, READING_MUTED, READING_SHELL } 
  */
 export async function PublicProofStrip({
   headingId = "sometime-real-proof",
+  embedded = false,
 }: {
   headingId?: string;
+  embedded?: boolean;
 }) {
   let data: Awaited<ReturnType<typeof getPublicReviewsPage>> | null = null;
   try {
@@ -28,7 +30,10 @@ export async function PublicProofStrip({
   const featured = coupleReviews.slice(0, 2);
 
   return (
-    <section aria-labelledby={headingId} className={`${READING_SHELL} pt-0`}>
+    <section
+      aria-labelledby={headingId}
+      className={embedded ? "mb-12" : `${READING_SHELL} pt-0`}
+    >
       <div className="rounded-2xl border border-[#E5E8EB] bg-white p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id={headingId} className={READING_H2}>

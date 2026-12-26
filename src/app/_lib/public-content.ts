@@ -527,6 +527,7 @@ export function resolveBannerForOg(seed: string, ...assets: Array<MediaAsset | s
 export function formatDate(value?: string | null) {
   if (!value) return "";
   return new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
     year: "numeric",
     month: "long",
     day: "numeric",

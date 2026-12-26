@@ -151,7 +151,7 @@ function renderInfoPageSection(
 
 function renderBlockCompetitorTable(): string {
   const header = [
-    `### 지인 차단 소개팅 앱 7곳 비교 (${BLOCK_COMPETITOR_AS_OF} 기준)`,
+    `### 지인 차단 소개팅 앱 7곳 비교 (${BLOCK_COMPETITOR_AS_OF} 한국 App Store·Google Play 공식 설명 및 썸타임 앱 실제 기능 기준)`,
     "",
     "| 앱 이름 | 연락처 지인 차단 | 학교·직장 단위 제외 | 사진 노출 보호 | 주요 대상 |",
     "|---|---|---|---|---|",
