@@ -16,7 +16,7 @@ export function ContextualStoreCta({
   contentKey?: string;
   showMobileSticky?: boolean;
 }) {
-  const copy = resolveContentStoreCta({ title, category, keywords, description });
+  const copy = resolveContentStoreCta({ title, category, keywords, description, contentKey });
 
   return (
     <div className="not-prose my-10" data-cta-intent={copy.kind}>
@@ -24,6 +24,7 @@ export function ContextualStoreCta({
         surface="landing_content_detail"
         contentKey={contentKey}
         heading={copy.heading}
+        action={copy.action}
         description={copy.description}
         compact
         showMobileSticky={showMobileSticky}

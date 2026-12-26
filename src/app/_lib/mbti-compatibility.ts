@@ -256,6 +256,16 @@ export function canonicalPairSlug(a: MbtiType, b: MbtiType): string {
   return `${first.toLowerCase()}-${second.toLowerCase()}`;
 }
 
+export function allCanonicalMbtiPairSlugs(): string[] {
+  const slugs = new Set<string>();
+  for (let i = 0; i < MBTI_TYPES.length; i += 1) {
+    for (let j = i; j < MBTI_TYPES.length; j += 1) {
+      slugs.add(canonicalPairSlug(MBTI_TYPES[i], MBTI_TYPES[j]));
+    }
+  }
+  return [...slugs].sort();
+}
+
 export function pairIllustration(me: MbtiType, other: MbtiType): {
   url: string;
   flipped: boolean;

@@ -34,21 +34,6 @@ type PageProps = {
 
 // GSC 28d low-CTR metadata overrides aligned with top actual search queries.
 const BLOG_SEO_OVERRIDES: Record<string, { title: string; description: string }> = {
-  "yeonpick-vs-sometime": {
-    title: "연픽 후기 vs 썸타임 비교 2026 — 지인 차단·학교 인증 차이",
-    description:
-      "연픽 후기와 썸타임의 핵심 차이를 2026년 기준으로 비교했어요. 블라인드 캐릭터 시작, 연락처 지인 차단, 같은 학교 제외, 한일 매칭까지 한눈에 확인해 보세요.",
-  },
-  "gwating-guide": {
-    title: "과팅 뜻·진행 순서·애프터 멘트 총정리 (3:3·4:4 가이드)",
-    description:
-      "처음 나가는 과팅 뜻부터 3:3·4:4 인원·장소 정하기, 어색함 푸는 게임·대화 주제, 끝난 뒤 과팅 애프터 멘트까지 대학생 기준으로 정리했어요.",
-  },
-  "blind-date-aepteo-guide": {
-    title: "소개팅 애프터 신청 멘트·타이밍 총정리 (당일·다음날·거절)",
-    description:
-      "소개팅 애프터 신청 멘트와 당일 밤·다음 날 타이밍을 상황별로 정리했어요. 바로 보낼 수 있는 신청 문장부터 수락·거절 표현, 연락 없을 때 기준까지 확인하세요.",
-  },
   "sogaeting-no-contact": {
     title: "소개팅 후 마음에 안 들 때 연락·연락 없음 대처 기준",
     description:
@@ -87,7 +72,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 // 이어서 읽기는 보조 영역이다. 목록을 못 불러와도 글 본문은 보여 주되 원인은 로그로 남긴다.
-async function loadRelatedArticles(article: { slug: string; category: string }) {
+async function loadRelatedArticles(article: { slug: string; category: string; content: string }) {
   try {
     return pickRelatedArticles(await getAllBlogArticles(), article);
   } catch (error) {
