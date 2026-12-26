@@ -39,7 +39,7 @@ export function FaqAccordion({
         <p className="mt-2 text-[17px] leading-[1.7] text-[#625A68]">{description}</p>
       ) : null}
 
-      <div className="mt-4 divide-y divide-[#EEE8FF] border-y border-[#EEE8FF]">
+      <div className="mt-4 divide-y divide-[#E5E8EB] border-y border-[#E5E8EB]">
         {items.map((item, index) => {
           const panelId = `${baseId}-panel-${item.id}`;
           const buttonId = `${baseId}-btn-${item.id}`;
@@ -66,7 +66,7 @@ export function FaqAccordion({
                     {item.question}
                   </span>
                   <span
-                    className={`flex size-8 shrink-0 items-center justify-center rounded-full bg-[#F4F0FF] text-[18px] font-medium text-[#5B35B5] transition ${
+                    className={`flex size-8 shrink-0 items-center justify-center rounded-full bg-[#F2F4F6] text-[18px] font-medium text-[#191F28] transition ${
                       isOpen ? "rotate-45" : ""
                     }`}
                     aria-hidden="true"

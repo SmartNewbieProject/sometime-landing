@@ -6,6 +6,7 @@ import { ContentShell } from "../_components/public-content/ContentShell";
 import { ContentBreadcrumb } from "../_components/public-content/ContentBreadcrumb";
 import { FaqAccordion } from "../_components/public-content/FaqAccordion";
 import { JsonLd } from "../_components/public-content/JsonLd";
+import { StoreInstallCta } from "../_components/public-content/StoreInstallCta";
 import {
   allFaqItems,
   FAQ_HUB_GROUPS,
@@ -69,7 +70,7 @@ export default function FaqPage() {
             <a
               key={item.href}
               href={item.href}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#F4F0FF] px-4 py-2 text-center text-[14px] font-semibold text-[#5B35B5]"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#E5E8EB] bg-[#F8F9FA] px-4 py-2 text-center text-[14px] font-semibold text-[#333D4B] transition-colors hover:border-[#D0D5DD] hover:text-[#191F28]"
             >
               {item.label}
             </a>
@@ -87,11 +88,21 @@ export default function FaqPage() {
           ))}
         </div>
 
-        <aside className="mt-12 border-y border-[#EEE8FF] py-7">
-          <h2 className="font-wantedSans text-[22px] font-extrabold leading-[1.4] tracking-[-0.03em] text-[#201823]">
+        <div className="mt-12">
+          <StoreInstallCta
+            surface="landing_public_guide"
+            contentKey="faq-hub"
+            heading="궁금한 점이 풀렸다면 공식 앱에서 시작해 보세요"
+            description="학생증·재학증명서·졸업증명서·직장 서류 인증(선택적 신뢰 배지)과 같은 학교·학과 제외, 지인 차단으로 안심하고 시작할 수 있어요."
+            showMobileSticky
+          />
+        </div>
+
+        <aside className="mt-12 border-y border-[#E5E8EB] py-7">
+          <h2 className="font-wantedSans text-[22px] font-extrabold leading-[1.4] tracking-[-0.03em] text-[#191F28]">
             답을 찾지 못했나요?
           </h2>
-          <p className="mt-2 text-[17px] leading-[1.7] text-[#625A68]">
+          <p className="mt-2 text-[17px] leading-[1.7] text-[#4E5968]">
             계정이나 인증처럼 개인 확인이 필요한 문제는 앱 내 문의 또는 고객센터 이메일로 알려 주세요.
           </p>
           <a

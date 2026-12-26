@@ -12,8 +12,10 @@ import { ReadingProgress } from "../../_components/public-content/ReadingProgres
 import { ArticleHeader } from "../../_components/public-content/ArticleHeader";
 import { ContextualStoreCta } from "../../_components/public-content/ContextualStoreCta";
 import { NoticeHtmlFrame } from "../../_components/public-content/NoticeHtmlFrame";
+import { READING_LINK } from "../../_components/public-content/reading-styles";
 import { buildNoticeDocument } from "../../_lib/notice-document";
 import { readingMinutes } from "../../_lib/reading-time";
+import { isOperationalNoticeTitle } from "../../_lib/sitemap-helpers";
 import {
   type CardNewsSection,
   formatDate,
@@ -76,11 +78,14 @@ export default async function CardNewsDetailPage({ params }: PageProps) {
   const { faqs: inlineFaqs } = splitContentAndFaq(rawBody);
   const summary = contentSummary(item.description || item.subtitle, rawBody);
   const publishedDate = formatDate(item.publishedAt);
-  const endAction = detailEndAction("card-news", item.title, lifecycle.intent);
+  const isOperationalNotice =
+    lifecycle.intent === "notice" || isOperationalNoticeTitle(item.title);
+  const effectiveIntent = isOperationalNotice ? "notice" : lifecycle.intent;
+  const endAction = detailEndAction("card-news", item.title, effectiveIntent);
   const description = textExcerpt(item.description ?? item.subtitle ?? item.body);
   const path = `/card-news/${item.id}`;
   const sectionLabel = item.layoutMode === "longform" ? "롱폼" : "카드뉴스";
-  const showStoreCta = !lifecycle.archive && !noticeDocument && lifecycle.intent !== "notice";
+  const showStoreCta = !lifecycle.archive && !isOperationalNotice;
 
   return (
     <ContentShell>
@@ -202,8 +207,8 @@ export default async function CardNewsDetailPage({ params }: PageProps) {
           />
         ) : null}
 
-        <nav aria-label="이 글 다음으로" className="mt-10 border-t border-[#EEE8FF] pt-6">
-          <a href={endAction.href} className="inline-flex min-h-11 items-center font-semibold text-[#5B35B5] underline underline-offset-4">{endAction.label}</a>
+        <nav aria-label="이 글 다음으로" className="mt-10 border-t border-[#E5E8EB] pt-6">
+          <a href={endAction.href} className={`inline-flex min-h-11 items-center ${READING_LINK}`}>{endAction.label}</a>
         </nav>
       </article>
     </ContentShell>
