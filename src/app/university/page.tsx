@@ -14,7 +14,7 @@ import {
 import { isOtherAppPath } from "../_lib/other-app-paths";
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, websiteRef } from "../_lib/seo";
 import { STATIC_SITEMAP_LASTMOD } from "../_lib/sitemap-helpers";
-import { UNIVERSITY_REGION_LABELS, universityDisplayName } from "../_lib/university-display";
+import { getUniversityRegionLabel, universityDisplayName } from "../_lib/university-display";
 import { getListedUniversities } from "../_lib/university-listing";
 
 export const revalidate = 300;
@@ -78,7 +78,7 @@ export default async function UniversityIndexPage() {
       path: `/university/${encodeURIComponent(university.code)}`,
       label: `${universityDisplayName(university)} 소개팅`,
       region: university.region ?? null,
-      regionLabel: university.region ? UNIVERSITY_REGION_LABELS[university.region] : undefined,
+      regionLabel: getUniversityRegionLabel(university.region),
     }))
     .sort((a, b) => a.label.localeCompare(b.label, "ko"));
 

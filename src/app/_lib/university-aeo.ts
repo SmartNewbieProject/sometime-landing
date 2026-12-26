@@ -370,28 +370,117 @@ export const CAMPUS_SEO_SLUG_BY_CODE: Readonly<Record<string, string>> = {
   ZZSUNLIN: "zzsunlin",
 };
 
-const CAMPUS_REGION_SLUG_BY_CODE: Readonly<Record<string, { slug: string; label: string }>> = {
-  BSN: { slug: "busan", label: "부산" },
-  SEL: { slug: "seoul", label: "서울" },
-  KYG: { slug: "gyeonggi", label: "경기" },
-  SWN: { slug: "gyeonggi", label: "경기" },
-  AYG: { slug: "gyeonggi", label: "경기" },
-  ICN: { slug: "incheon", label: "인천" },
-  DJN: { slug: "daejeon", label: "대전" },
-  DGU: { slug: "daegu", label: "대구" },
-  GWJ: { slug: "gwangju", label: "광주" },
-  ULS: { slug: "ulsan", label: "울산" },
-  PHG: { slug: "gyeongbuk", label: "경북" },
-  CAN: { slug: "chungnam", label: "충남" },
-  ASA: { slug: "chungnam", label: "충남" },
-  GJJ: { slug: "chungnam", label: "충남" },
-  CJU: { slug: "chungbuk", label: "충북" },
-  JJU: { slug: "jeonbuk", label: "전북" },
-  JJA: { slug: "jeju", label: "제주" },
-  CCN: { slug: "gangwon", label: "강원" },
-  CWN: { slug: "gyeongnam", label: "경남" },
-  SJG: { slug: "sejong", label: "세종" },
+// 2026-12-27 HTTP 200 실응답 확인 완료된 17개 광역 /campus/region/[slug] 허브와
+// solo-nestjs-api kr-region-expansion-path-builder.strategy.ts 69개 KR RegionCode 의 1:1 매핑.
+const REGION_SEOUL = { slug: "seoul", label: "서울" } as const;
+const REGION_BUSAN = { slug: "busan", label: "부산" } as const;
+const REGION_DAEGU = { slug: "daegu", label: "대구" } as const;
+const REGION_INCHEON = { slug: "incheon", label: "인천" } as const;
+const REGION_GWANGJU = { slug: "gwangju", label: "광주" } as const;
+const REGION_DAEJEON = { slug: "daejeon", label: "대전" } as const;
+const REGION_ULSAN = { slug: "ulsan", label: "울산" } as const;
+const REGION_SEJONG = { slug: "sejong", label: "세종" } as const;
+const REGION_GYEONGGI = { slug: "gyeonggi", label: "경기" } as const;
+const REGION_GANGWON = { slug: "gangwon", label: "강원" } as const;
+const REGION_CHUNGBUK = { slug: "chungbuk", label: "충북" } as const;
+const REGION_CHUNGNAM = { slug: "chungnam", label: "충남" } as const;
+const REGION_JEONBUK = { slug: "jeonbuk", label: "전북" } as const;
+const REGION_JEONNAM = { slug: "jeonnam", label: "전남" } as const;
+const REGION_GYEONGBUK = { slug: "gyeongbuk", label: "경북" } as const;
+const REGION_GYEONGNAM = { slug: "gyeongnam", label: "경남" } as const;
+const REGION_JEJU = { slug: "jeju", label: "제주" } as const;
+
+export const CAMPUS_REGION_SLUG_BY_CODE: Readonly<Record<string, { slug: string; label: string }>> = {
+  // 특별·광역시·특별자치시
+  SEL: REGION_SEOUL,
+  BSN: REGION_BUSAN,
+  DGU: REGION_DAEGU,
+  ICN: REGION_INCHEON,
+  GWJ: REGION_GWANGJU,
+  DJN: REGION_DAEJEON,
+  ULS: REGION_ULSAN,
+  SJG: REGION_SEJONG,
+  // 경기도
+  KYG: REGION_GYEONGGI,
+  SWN: REGION_GYEONGGI,
+  YGN: REGION_GYEONGGI,
+  SGN: REGION_GYEONGGI,
+  AYG: REGION_GYEONGGI,
+  ASN: REGION_GYEONGGI,
+  BCN: REGION_GYEONGGI,
+  GYG: REGION_GYEONGGI,
+  GJU: REGION_GYEONGGI,
+  HWS: REGION_GYEONGGI,
+  PTK: REGION_GYEONGGI,
+  UJB: REGION_GYEONGGI,
+  ICH: REGION_GYEONGGI,
+  POC: REGION_GYEONGGI,
+  ANG: REGION_GYEONGGI,
+  OSN: REGION_GYEONGGI,
+  YJU: REGION_GYEONGGI,
+  // 강원
+  CCN: REGION_GANGWON,
+  WJU: REGION_GANGWON,
+  GNG: REGION_GANGWON,
+  SCO: REGION_GANGWON,
+  SCK: REGION_GANGWON,
+  // 충북
+  CJU: REGION_CHUNGBUK,
+  CGJ: REGION_CHUNGBUK,
+  JCN: REGION_CHUNGBUK,
+  // 충남
+  CAN: REGION_CHUNGNAM,
+  GJJ: REGION_CHUNGNAM,
+  ASA: REGION_CHUNGNAM,
+  SSN: REGION_CHUNGNAM,
+  NSN: REGION_CHUNGNAM,
+  BRY: REGION_CHUNGNAM,
+  // 전북
+  JJU: REGION_JEONBUK,
+  GSN: REGION_JEONBUK,
+  IKS: REGION_JEONBUK,
+  JEU: REGION_JEONBUK,
+  NWN: REGION_JEONBUK,
+  // 전남
+  YSU: REGION_JEONNAM,
+  SCH: REGION_JEONNAM,
+  MKP: REGION_JEONNAM,
+  GYY: REGION_JEONNAM,
+  NJU: REGION_JEONNAM,
+  // 경북
+  PHG: REGION_GYEONGBUK,
+  GMI: REGION_GYEONGBUK,
+  GJO: REGION_GYEONGBUK,
+  ADG: REGION_GYEONGBUK,
+  GCN: REGION_GYEONGBUK,
+  GSA: REGION_GYEONGBUK,
+  YJA: REGION_GYEONGBUK,
+  SJU: REGION_GYEONGBUK,
+  YCN: REGION_GYEONGBUK,
+  MGY: REGION_GYEONGBUK,
+  // 경남
+  CWN: REGION_GYEONGNAM,
+  JJE: REGION_GYEONGNAM,
+  GHE: REGION_GYEONGNAM,
+  YSN: REGION_GYEONGNAM,
+  GJE: REGION_GYEONGNAM,
+  TYG: REGION_GYEONGNAM,
+  SCN: REGION_GYEONGNAM,
+  MYG: REGION_GYEONGNAM,
+  // 제주
+  JJA: REGION_JEJU,
+  SGP: REGION_JEJU,
 };
+
+const CAPITAL_REGION_SLUGS = new Set(["seoul", "gyeonggi", "incheon"]);
+
+function lookupRegionHub(region?: string | null): { slug: string; label: string } | undefined {
+  const normalized = region?.trim().toUpperCase();
+  if (!normalized || !Object.prototype.hasOwnProperty.call(CAMPUS_REGION_SLUG_BY_CODE, normalized)) {
+    return undefined;
+  }
+  return CAMPUS_REGION_SLUG_BY_CODE[normalized];
+}
 
 export function buildUniversityCampusLinks({
   code,
@@ -407,10 +496,7 @@ export function buildUniversityCampusLinks({
     normalizedCode && Object.prototype.hasOwnProperty.call(CAMPUS_SEO_SLUG_BY_CODE, normalizedCode)
       ? CAMPUS_SEO_SLUG_BY_CODE[normalizedCode]
       : undefined;
-  const regionInfo =
-    region && Object.prototype.hasOwnProperty.call(CAMPUS_REGION_SLUG_BY_CODE, region)
-      ? CAMPUS_REGION_SLUG_BY_CODE[region]
-      : undefined;
+  const regionInfo = lookupRegionHub(region);
 
   if (!slug) {
     const fallback: UniversityLinkItem[] = [];
@@ -460,7 +546,7 @@ export function buildUniversityRegionalContext({
   region?: string | null;
   regionLabel?: string;
 }): UniversityRegionalContext {
-  switch (region) {
+  switch (region?.trim().toUpperCase()) {
     case "BSN":
       return {
         shortRegion: "부산",
@@ -592,7 +678,9 @@ export function buildUniversityRegionalContext({
         ],
       };
     default: {
-      const shortRegion = regionLabel ? regionLabel.replace(/(특별시|광역시|시|도)$/, "") : "전국";
+      const shortRegion = regionLabel
+        ? regionLabel.replace(/(특별자치시|특별자치도|특별시|광역시|시|도)$/, "")
+        : "전국";
       return {
         shortRegion,
         heading: `${shortRegion} 대학생 소개팅, ${displayName} 생활권에서 만나는 기준`,
@@ -669,7 +757,11 @@ export function buildUniversityRelatedLinks({
 }: {
   region?: string | null;
 }): UniversityLinkItem[] {
-  const isNonCapital = Boolean(region && !["SEL", "KYG", "ICN"].includes(region));
+  const normalizedRegion = region?.trim().toUpperCase();
+  const regionHub = lookupRegionHub(normalizedRegion);
+  const isNonCapital = Boolean(
+    normalizedRegion && (!regionHub || !CAPITAL_REGION_SLUGS.has(regionHub.slug)),
+  );
 
   return [
     { label: "2026 소개팅 어플 추천 순위 9종 비교", href: "/dating-app-ranking/all" },

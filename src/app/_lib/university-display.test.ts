@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { universityDisplayName } from "./university-display";
+import { getUniversityRegionLabel, universityDisplayName } from "./university-display";
 
 test("a university whose name is unique keeps its plain name", () => {
   assert.equal(universityDisplayName({ name: "한밭대학교", code: "HBU", region: "DJN" }), "한밭대학교");
+});
+
+test("getUniversityRegionLabel resolves nationwide city codes and guards prototype keys", () => {
+  assert.equal(getUniversityRegionLabel("AYG"), "안양시");
+  assert.equal(getUniversityRegionLabel("JJE"), "진주시");
+  assert.equal(getUniversityRegionLabel("SCH"), "순천시");
+  assert.equal(getUniversityRegionLabel("GNG"), "강릉시");
+  assert.equal(getUniversityRegionLabel("wju"), "원주시");
+  assert.equal(getUniversityRegionLabel("constructor"), undefined);
+  assert.equal(getUniversityRegionLabel("__proto__"), undefined);
 });
 
 test("campuses sharing a name are told apart by region", () => {

@@ -457,10 +457,14 @@ test("/university/[code] renders regional dating context, verified /campus links
 
 test("/university/[code] renders direct /campus/[slug] and /meal links for expanded nationwide universities", async (t) => {
   for (const sample of [
-    { code: "JJUCNU", name: "전북대학교", region: "JJU", slug: "jjucnu", regionSlug: "jeonbuk" },
-    { code: "JJJNU", name: "제주대학교", region: "JJA", slug: "jjjnu", regionSlug: "jeju" },
-    { code: "CCHKWU", name: "강원대학교 춘천캠퍼스", region: "CCN", slug: "cchkwu", regionSlug: "gangwon" },
-    { code: "KYGHYEU", name: "한양대학교(ERICA)", region: "KYG", slug: "kyghyeu", regionSlug: "gyeonggi" },
+    { code: "JJUCNU", name: "전북대학교", region: "JJU", slug: "jjucnu", regionSlug: "jeonbuk", regionLabel: "전주시", shortRegion: "전주" },
+    { code: "JJJNU", name: "제주대학교", region: "JJA", slug: "jjjnu", regionSlug: "jeju", regionLabel: "제주시", shortRegion: "제주" },
+    { code: "CCHKWU", name: "강원대학교 춘천캠퍼스", region: "CCN", slug: "cchkwu", regionSlug: "gangwon", regionLabel: "춘천시", shortRegion: "춘천" },
+    { code: "KYGHYEU", name: "한양대학교(ERICA)", region: "KYG", slug: "kyghyeu", regionSlug: "gyeonggi", regionLabel: "경기도", shortRegion: "경기" },
+    { code: "JJGNU", name: "경상국립대학교", region: "JJE", slug: "jjgnu", regionSlug: "gyeongnam", regionLabel: "진주시", shortRegion: "진주" },
+    { code: "SCHSCNU", name: "국립순천대학교", region: "SCH", slug: "schscnu", regionSlug: "jeonnam", regionLabel: "순천시", shortRegion: "순천" },
+    { code: "HIU_SJ", name: "홍익대학교 세종캠퍼스", region: "SJG", slug: "hiu-sj", regionSlug: "sejong", regionLabel: "세종특별자치시", shortRegion: "세종" },
+    { code: "73096000", name: "연성대학교", region: "AYG", slug: "aygysu", regionSlug: "gyeonggi", regionLabel: "안양시", shortRegion: "안양" },
   ]) {
     const mock = t.mock.method(globalThis, "fetch", async () =>
       Response.json({
@@ -468,12 +472,16 @@ test("/university/[code] renders direct /campus/[slug] and /meal links for expan
         stats: { verifiedCount: 40 },
       }),
     );
+    const meta = await universityMetadata({ params: Promise.resolve({ code: sample.code }) });
+    assert.match(metadataTitleText(meta.title), new RegExp(`${sample.shortRegion} 대학생 소개팅 앱 추천`), sample.code);
+    assert.doesNotMatch(metadataTitleText(meta.title), /세종특별자치\s+대학생/, sample.code);
     const html = renderDetail(
       await UniversityPage({ params: Promise.resolve({ code: sample.code }) }),
     );
     assert.ok(html.includes(`href="https://some-in-univ.com/campus/${sample.slug}/meal"`), sample.code);
     assert.ok(html.includes(`href="https://some-in-univ.com/campus/${sample.slug}"`), sample.code);
     assert.ok(html.includes(`href="https://some-in-univ.com/campus/region/${sample.regionSlug}"`), sample.code);
+    assert.ok(html.includes(sample.regionLabel), sample.code);
     mock.mock.restore();
   }
 });
