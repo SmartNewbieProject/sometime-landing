@@ -5,6 +5,7 @@ import {
   buildUniversityFaqs,
   buildUniversityRegionalContext,
   buildUniversityRelatedLinks,
+  CAMPUS_SEO_SLUG_BY_CODE,
   UNIVERSITY_PROOF_FACTS,
 } from "./university-aeo";
 
@@ -111,4 +112,43 @@ test("buildUniversityRelatedLinks links new AEO comparison and regional guide ar
   assert.ok(regional.some((l) => l.href === "/dating-lab/reply-gap-check"));
 
   assert.equal(UNIVERSITY_PROOF_FACTS.length, 4);
+});
+
+test("CAMPUS_SEO_SLUG_BY_CODE covers all 336 verified Korean universities with unique uppercase keys and slugs", () => {
+  const entries = Object.entries(CAMPUS_SEO_SLUG_BY_CODE);
+  assert.equal(entries.length, 336);
+  const slugs = new Set<string>();
+  for (const [code, slug] of entries) {
+    assert.equal(code, code.trim().toUpperCase(), `key must be normalized uppercase: ${code}`);
+    assert.ok(code.length > 0 && slug.length > 0);
+    assert.equal(slug, slug.trim().toLowerCase(), `slug must be normalized lowercase: ${slug}`);
+    assert.ok(!slugs.has(slug), `duplicate campus slug: ${slug}`);
+    slugs.add(slug);
+  }
+});
+
+test("buildUniversityCampusLinks resolves expanded nationwide universities, overrides, mixed-case codes, and guards prototype keys", () => {
+  for (const [code, slug, region, regionSlug] of [
+    ["JJUCNU", "jjucnu", "JJU", "jeonbuk"],
+    ["JJJNU", "jjjnu", "JJA", "jeju"],
+    ["CCHKWU", "cchkwu", "CCN", "gangwon"],
+    ["KYGHYEU", "kyghyeu", "KYG", "gyeonggi"],
+    ["73096000", "aygysu", "AYG", "gyeonggi"],
+    ["stdhdbeaaaa", "cchsu", "CCN", "gangwon"],
+    ["ICNYonsei-IC", "icnyonsei-ic", "ICN", "incheon"],
+    ["DKJE", "gjue", "GWJ", "gwangju"],
+    ["zzkma", "zzkma", "SEL", "seoul"],
+  ] as const) {
+    const links = buildUniversityCampusLinks({ code, displayName: code, region });
+    assert.equal(links.length, 3, code);
+    assert.equal(links[0].href, `https://some-in-univ.com/campus/${slug}/meal`, code);
+    assert.equal(links[1].href, `https://some-in-univ.com/campus/${slug}`, code);
+    assert.equal(links[2].href, `https://some-in-univ.com/campus/region/${regionSlug}`, code);
+  }
+
+  for (const unsafe of ["", "   ", "constructor", "toString", "__proto__"]) {
+    const fallback = buildUniversityCampusLinks({ code: unsafe, displayName: "테스트대" });
+    assert.equal(fallback.length, 1, unsafe);
+    assert.equal(fallback[0].href, "https://some-in-univ.com/campus", unsafe);
+  }
 });
