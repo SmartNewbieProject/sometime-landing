@@ -14,6 +14,7 @@ import {
   type CompatGrade,
   type MbtiType,
 } from "../_lib/mbti-compatibility";
+import { MbtiResultStoreBar } from "./MbtiResultStoreBar";
 
 function gradePillClass(grade: CompatGrade): string {
   if (grade === "perfect") return "bg-[#191F28] text-white";
@@ -173,6 +174,15 @@ export function MbtiCompatInteractive({
               <p className="mt-1.5 text-xs leading-5 text-[#4E5968]">{item.text}</p>
             </div>
           ))}
+        </div>
+
+        <div className="mt-4">
+          <MbtiResultStoreBar
+            placement="interactive"
+            contentKey={`mbti-interactive-${pairSlug}`}
+            heading={`${me} × ${partner} 조합, 실제 캠퍼스 소개팅에서 만나볼까요?`}
+            description="학교 인증과 같은 학과 제외 설정으로 부담 없이 나와 결이 맞는 대학생을 만나 보세요."
+          />
         </div>
       </div>
     </section>

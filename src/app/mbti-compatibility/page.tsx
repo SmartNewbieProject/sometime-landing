@@ -29,9 +29,9 @@ import { STATIC_SITEMAP_LASTMOD } from "../_lib/sitemap-helpers";
 import { MbtiCompatInteractive } from "./MbtiCompatInteractive";
 
 const PATH = "/mbti-compatibility";
-const PAGE_TITLE = "MBTI 궁합표 16유형 전체 보기와 두 사람의 연애 궁합 비교";
+const PAGE_TITLE = "MBTI 궁합표 2026 — 16×16 연애 궁합·찰떡궁합 무료 확인";
 const PAGE_DESCRIPTION =
-  "MBTI 궁합표에서 나와 상대의 유형을 골라 보세요. 16가지 유형의 연애 스타일을 한눈에 보고, 두 사람이 잘 맞는 점과 서로 맞춰 갈 점을 확인할 수 있어요.";
+  "MBTI 궁합표에서 나와 상대 유형을 선택해 연애 궁합 등급(찰떡·좋음·탐색)과 에너지·정보·결정·생활 4축 차이를 무료로 확인하세요. 16유형 전체 궁합표와 136개 조합 해석을 한눈에 볼 수 있어요.";
 
 export const revalidate = 86400;
 
@@ -281,6 +281,22 @@ export default function MbtiCompatibilityHubPage() {
                 className="inline-flex rounded-xl border border-[#E5E8EB] bg-[#F8F9FA] px-3.5 py-2 text-[#191F28] hover:bg-[#F2F4F6]"
               >
                 2026 소개팅 어플 9종 비교
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/block-acquaintances"
+                className="inline-flex rounded-xl border border-[#E5E8EB] bg-[#F8F9FA] px-3.5 py-2 text-[#191F28] hover:bg-[#F2F4F6]"
+              >
+                소개팅 앱 지인 차단·같은 학교 제외 비교
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/sajuniv"
+                className="inline-flex rounded-xl border border-[#E5E8EB] bg-[#F8F9FA] px-3.5 py-2 text-[#191F28] hover:bg-[#F2F4F6]"
+              >
+                사주대학 — 무료 연애 사주 풀이
               </Link>
             </li>
             <li>
