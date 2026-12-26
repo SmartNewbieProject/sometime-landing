@@ -41,6 +41,12 @@ export default async function BlogIndexPage({ searchParams }: ContentListPagePro
   const articles = await getAllBlogArticles();
   const storyItems: ContentPreview[] = articles
     .filter((article) => !article.slug.startsWith("jp-"))
+    .slice()
+    .sort((a, b) => {
+      const timeA = a.publishedAt ? Date.parse(a.publishedAt) : 0;
+      const timeB = b.publishedAt ? Date.parse(b.publishedAt) : 0;
+      return (Number.isNaN(timeB) ? 0 : timeB) - (Number.isNaN(timeA) ? 0 : timeA);
+    })
     .map((article) => ({
       id: article.id,
       href: `/blog/${encodeURIComponent(article.slug)}`,

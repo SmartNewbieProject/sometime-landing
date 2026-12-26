@@ -110,16 +110,31 @@ export function allFaqItems(groups: FaqGroup[] = FAQ_HUB_GROUPS): FaqItem[] {
   return groups.flatMap((g) => g.items);
 }
 
+/**
+ * Convert inline Markdown inside FAQ answers to visible plain text matching
+ * MarkdownBody output, so FAQPage JSON-LD never leaks raw `[label](/url)` or
+ * `**bold**` syntax and matches visible rendered text.
+ */
+export function faqTextToPlainText(value: string): string {
+  return value
+    .replace(/!\[([^\]]*)\]\(((?:[^()]|\([^()]*\))*)\)/g, "$1")
+    .replace(/\[(?:button:)?([^\]]+)\]\(((?:[^()]|\([^()]*\))*)\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function faqPageJsonLd(items: FaqItem[]) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: items.map((item) => ({
       "@type": "Question",
-      name: item.question,
+      name: faqTextToPlainText(item.question),
       acceptedAnswer: {
         "@type": "Answer",
-        text: item.answer,
+        text: faqTextToPlainText(item.answer),
       },
     })),
   };

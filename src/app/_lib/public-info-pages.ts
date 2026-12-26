@@ -523,7 +523,7 @@ export type BlockCompetitorRow = {
 };
 
 /**
- * 2026-12-27 한국 App Store 공식 설명 및 썸타임 앱 실제 기능 기준 비교표.
+ * 2026-12-27 한국 App Store·Google Play 공식 설명 및 썸타임 앱 실제 기능 기준 비교표.
  * /block-acquaintances 화면과 /llms-full.txt 가 같은 정본을 사용한다.
  */
 export const BLOCK_COMPETITOR_AS_OF = "2026년 12월 27일";
@@ -585,9 +585,9 @@ export const BLOCK_COMPETITOR_ROWS: readonly BlockCompetitorRow[] = [
   },
   {
     app: "위피 (WIPPY)",
-    contactBlock: "지원 (연락처 기반 아는 사람 만나지 않기)",
-    groupExclude: "미지원 (GPS 동네·위치 기반)",
-    photoProtection: "보이스톡 음성 대화 지원",
+    contactBlock: "지원 (Google Play 안내: 연락처 기반 아는 사람 만나지 않기)",
+    groupExclude: "미지원 (동네·근처 기반, 학교·직장 제외 안내 없음)",
+    photoProtection: "보이스톡 음성 대화 지원 (Google Play 안내)",
     audience: "2030 동네친구·성인 전체",
     detailHref: "/blog/wippy-vs-sometime",
     detailLabel: "위피 vs 썸타임",

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { markdownToHtml } from "../_components/public-content/MarkdownBody";
-import { splitContentAndFaq } from "./faq";
+import { faqPageJsonLd, faqTextToPlainText, splitContentAndFaq } from "./faq";
+import { formatDate } from "./public-content";
 import { getBannerAlt, getBannerCaption, getBannerDimensions } from "./banner-a11y";
 
 test("FAQ extraction preserves following sections, links and images", () => {
@@ -28,6 +29,30 @@ test("unparseable FAQ and empty answers never delete source content", () => {
 test("FAQ-like headings in fenced code are not extracted", () => {
   const source = "```md\n## FAQ\n### Q_SENTINEL\nA_SENTINEL\n```";
   assert.deepEqual(splitContentAndFaq(source), { body: source, faqs: [] });
+});
+
+test("faqPageJsonLd converts inline markdown links and emphasis to plain visible text", () => {
+  const { faqs } = splitContentAndFaq(
+    "## 자주 묻는 질문\n\n### 지인 차단은 **어디서** 보나요?\n세부 기준은 [지인 차단 안내](/block-acquaintances)와 `설정`에서 볼 수 있어요.",
+  );
+  assert.equal(faqs.length, 1);
+  const ld = faqPageJsonLd(faqs);
+  const entry = ld.mainEntity[0];
+  assert.equal(entry.name, "지인 차단은 어디서 보나요?");
+  assert.equal(
+    entry.acceptedAnswer.text,
+    "세부 기준은 지인 차단 안내와 설정에서 볼 수 있어요.",
+  );
+  assert.ok(!entry.acceptedAnswer.text.includes("](/"));
+  assert.equal(
+    faqTextToPlainText("[button:설치하기](/download) **무료**"),
+    "설치하기 무료",
+  );
+});
+
+test("formatDate uses Asia/Seoul KST calendar date regardless of UTC host timezone", () => {
+  assert.equal(formatDate("2026-12-26T18:03:27.632Z"), "2026년 12월 27일");
+  assert.equal(formatDate(null), "");
 });
 
 test("relative, fragment and app-path links retain their destinations", () => {
