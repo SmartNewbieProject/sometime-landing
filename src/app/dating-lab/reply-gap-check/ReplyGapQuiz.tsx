@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { OneTapStoreBar } from "../../_components/public-content/OneTapStoreBar";
 import {
   REPLY_GAP_QUESTIONS,
   scoreReplyGapCheck,
@@ -32,7 +33,7 @@ export function ReplyGapQuiz() {
 
   const handleCopy = async () => {
     if (!result) return;
-    const text = `[소개팅 연락 텀 호감도 자가진단 결과]\n점수: ${result.total}/14점 — ${result.band.title}\n${result.band.summary}\nhttps://some-in-univ.com/dating-lab/reply-gap-check`;
+    const text = `[소개팅 후 연락 텀·답장 속도 호감도 자가진단 결과]\n점수: ${result.total}/14점 — ${result.band.title}\n${result.band.summary}\nhttps://some-in-univ.com/dating-lab/reply-gap-check`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -44,14 +45,14 @@ export function ReplyGapQuiz() {
   return (
     <div className="mt-8 space-y-6">
       {/* Progress bar */}
-      <div className="rounded-2xl border border-[#E6E3DC] bg-[#FBF8F3] p-4">
+      <div className="rounded-2xl border border-[#E5E8EB] bg-[#F8F9FA] p-4">
         <div className="flex items-center justify-between text-sm font-bold text-[#191F28]">
           <span>진행률</span>
           <span>
             {answeredCount} / {totalQuestions} 문항 완료
           </span>
         </div>
-        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E8E4DC]">
+        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E5E8EB]">
           <div
             className="h-full rounded-full bg-[#7A4AE2] transition-all duration-200"
             style={{ width: `${progressPct}%` }}
@@ -66,7 +67,7 @@ export function ReplyGapQuiz() {
           return (
             <li
               key={q.id}
-              className="rounded-2xl border border-[#E6E3DC] bg-white p-5 shadow-xs"
+              className="rounded-2xl border border-[#E5E8EB] bg-white p-5"
             >
               <div className="flex items-start gap-2.5">
                 <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#191F28] text-xs font-extrabold text-white">
@@ -88,7 +89,7 @@ export function ReplyGapQuiz() {
                       className={`w-full rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors ${
                         selected
                           ? "border-[#7A4AE2] bg-[#7A4AE2] text-white"
-                          : "border-[#E6E3DC] bg-[#FAF9F6] text-[#191F28] hover:border-[#C5C0B6]"
+                          : "border-[#E5E8EB] bg-[#F8F9FA] text-[#191F28] hover:border-[#C5CBD3]"
                       }`}
                     >
                       {opt.label}
@@ -105,61 +106,66 @@ export function ReplyGapQuiz() {
       {result ? (
         <section
           aria-live="polite"
-          className="rounded-2xl border-2 border-[#191F28] bg-[#FBF8F3] p-6"
+          className="space-y-4 rounded-2xl border-2 border-[#191F28] bg-[#F8F9FA] p-6"
         >
           <span className="inline-block rounded-full bg-[#191F28] px-3 py-1 text-xs font-bold text-white">
             {result.band.badge} · 내 점수 {result.total}/14점
           </span>
-          <h2 className="mt-3 text-2xl font-black tracking-tight text-[#191F28]">
+          <h2 className="text-2xl font-black tracking-tight text-[#191F28]">
             {result.band.title}
           </h2>
-          <p className="mt-2.5 text-[15px] leading-relaxed text-[#333D4B]">
+          <p className="text-[15px] leading-relaxed text-[#333D4B]">
             {result.band.summary}
           </p>
-          <div className="mt-4 rounded-xl border border-[#E6E3DC] bg-white p-4">
-            <p className="text-xs font-extrabold text-[#545C68]">지금 추천하는 다음 행동</p>
+          <div className="rounded-xl border border-[#E5E8EB] bg-white p-4">
+            <p className="text-xs font-extrabold text-[#4E5968]">지금 추천하는 다음 행동</p>
             <p className="mt-1 text-sm font-semibold leading-relaxed text-[#191F28]">
               {result.band.nextAction}
             </p>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
             {result.band.links.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="inline-flex items-center rounded-xl border border-[#D4D0C7] bg-white px-3.5 py-2 text-xs font-bold text-[#191F28] hover:bg-[#F3F1EC]"
+                className="inline-flex min-h-11 items-center rounded-xl border border-[#E5E8EB] bg-white px-3.5 py-2 text-xs font-bold text-[#191F28] hover:bg-[#F2F4F6]"
               >
                 {item.label} →
               </Link>
             ))}
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#E6E3DC] pt-4">
+          <div className="flex flex-wrap gap-2.5 border-t border-[#E5E8EB] pt-4">
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-[#7A4AE2] px-5 text-sm font-bold text-white hover:bg-[#6738CE]"
+              className="inline-flex h-11 items-center justify-center rounded-xl bg-[#7A4AE2] px-5 text-sm font-bold text-white hover:bg-[#5B35B5]"
             >
               {copied ? "결과 요약 복사됨" : "결과 요약 복사하기"}
             </button>
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-[#D4D0C7] bg-white px-4 text-sm font-bold text-[#191F28] hover:bg-[#F3F1EC]"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-[#E5E8EB] bg-white px-4 text-sm font-bold text-[#191F28] hover:bg-[#F2F4F6]"
             >
               다시 진단하기
             </button>
-            <Link
-              href="/download?utm_source=organic_web&utm_medium=seo&utm_campaign=dating_lab_tool&utm_content=reply_gap_check"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-[#191F28] bg-[#191F28] px-4 text-sm font-bold text-white hover:bg-[#2E3643]"
-            >
-              인증된 20대와 썸타임 시작하기
-            </Link>
           </div>
+
+          <OneTapStoreBar
+            eyebrow="SOMETIME 1:1 CHAT"
+            heading="답장 빠른 학교 인증 20대 또래와 새로 시작해 보세요"
+            description="채팅방 2,361개 기준 첫 답장 중앙값 11.7분 · 연락처 해시 지인 차단과 같은 학교 제외 지원"
+            surface="landing_content_detail"
+            contentKey={`dating-lab-reply-gap-${result.band.id}`}
+            placement="reply-gap-result"
+            tone="dark"
+            ariaLabel="소개팅 연락 텀 진단 결과 썸타임 앱 바로가기"
+          />
         </section>
       ) : (
-        <div className="rounded-2xl border border-dashed border-[#D4D0C7] bg-[#FAF9F6] p-5 text-center text-sm font-semibold text-[#545C68]">
+        <div className="rounded-2xl border border-dashed border-[#D1D6DB] bg-[#F8F9FA] p-5 text-center text-sm font-semibold text-[#4E5968]">
           7개 문항을 모두 선택하면 바로 아래에 호감도 진단 결과와 추천 행동이 표시됩니다.
         </div>
       )}

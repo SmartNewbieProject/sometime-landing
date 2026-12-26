@@ -1,22 +1,60 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentBreadcrumb } from "../_components/public-content/ContentBreadcrumb";
-import { PageHeader } from "../_components/public-content/PageHeader";
-import { READING_LINK, READING_SHELL } from "../_components/public-content/reading-styles";
 import { ContentShell } from "../_components/public-content/ContentShell";
 import { JsonLd } from "../_components/public-content/JsonLd";
-import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata } from "../_lib/seo";
-import { universityDisplayName } from "../_lib/university-display";
+import { OneTapStoreBar } from "../_components/public-content/OneTapStoreBar";
+import { PageHeader } from "../_components/public-content/PageHeader";
+import {
+  READING_BODY,
+  READING_H2,
+  READING_LINK,
+  READING_SHELL,
+} from "../_components/public-content/reading-styles";
+import { isOtherAppPath } from "../_lib/other-app-paths";
+import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, websiteRef } from "../_lib/seo";
+import { STATIC_SITEMAP_LASTMOD } from "../_lib/sitemap-helpers";
+import { UNIVERSITY_REGION_LABELS, universityDisplayName } from "../_lib/university-display";
 import { getListedUniversities } from "../_lib/university-listing";
 
 export const revalidate = 300;
 
+const PATH = "/university";
+const TITLE = "지역별·학교별 대학생 소개팅 안내 (서울·부산·대전·경기·대구·광주) | 썸타임";
+const DESCRIPTION =
+  "서울·부산·대전·경기·인천·대구·광주 등 전국 주요 대학별 학교 인증 소개팅 안내. 같은 학교·학과 제외와 지역 생활권 1:1 매칭 정보를 학교별로 확인하세요.";
+
 export const metadata: Metadata = buildPageMetadata({
-  title: "학교별 대학생 소개팅 안내 — 썸타임",
-  description: "학교를 골라 썸타임의 학교 인증 방법과 공식 앱 이용 경로를 확인하세요.",
-  path: "/university",
-  keywords: ["학교별 소개팅", "대학교 소개팅", "대학생 소개팅", "학교 인증 소개팅", "썸타임"],
+  title: TITLE,
+  description: DESCRIPTION,
+  path: PATH,
+  keywords: [
+    "학교별 소개팅",
+    "부산 대학생 소개팅 앱 추천",
+    "서울 대학생 소개팅 앱",
+    "대전 대학생 소개팅 앱",
+    "대구 대학생 소개팅 앱",
+    "광주 대학생 소개팅 앱",
+    "학교 인증 소개팅",
+    "썸타임",
+  ],
 });
+
+const REGIONAL_CAMPUS_HUBS = [
+  { label: "부산 대학 학식·캠퍼스 허브", href: "https://some-in-univ.com/campus/region/busan" },
+  { label: "서울 대학 학식·캠퍼스 허브", href: "https://some-in-univ.com/campus/region/seoul" },
+  { label: "경기 대학 학식·캠퍼스 허브", href: "https://some-in-univ.com/campus/region/gyeonggi" },
+  { label: "대전 대학 학식·캠퍼스 허브", href: "https://some-in-univ.com/campus/region/daejeon" },
+  { label: "대구 대학 학식·캠퍼스 허브", href: "https://some-in-univ.com/campus/region/daegu" },
+  { label: "광주 대학 학식·캠퍼스 허브", href: "https://some-in-univ.com/campus/region/gwangju" },
+] as const;
+
+const UNIVERSITY_INDEX_LINKS = [
+  { label: "학교 인증 방법 보기", href: "/verification" },
+  { label: "2026 소개팅 어플 9종 비교", href: "/dating-app-ranking/all" },
+  { label: "지인 차단·같은 학교 제외", href: "/block-acquaintances" },
+  { label: "대학생 과팅·미팅 vs 1:1 약속", href: "/college-meeting" },
+] as const;
 
 export default async function UniversityIndexPage() {
   const listed = await getListedUniversities();
@@ -29,6 +67,7 @@ export default async function UniversityIndexPage() {
     .map((university) => ({
       path: `/university/${encodeURIComponent(university.code)}`,
       label: `${universityDisplayName(university)} 소개팅`,
+      regionLabel: university.region ? UNIVERSITY_REGION_LABELS[university.region] : undefined,
     }))
     .sort((a, b) => a.label.localeCompare(b.label, "ko"));
 
@@ -36,9 +75,20 @@ export default async function UniversityIndexPage() {
     <ContentShell>
       <JsonLd
         data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "@id": `${absoluteUrl(PATH)}#webpage`,
+            name: TITLE,
+            description: DESCRIPTION,
+            url: absoluteUrl(PATH),
+            dateModified: STATIC_SITEMAP_LASTMOD[PATH].slice(0, 10),
+            inLanguage: "ko-KR",
+            isPartOf: websiteRef(),
+          },
           breadcrumbJsonLd([
             { name: "홈", path: "/" },
-            { name: "학교별 안내", path: "/university" },
+            { name: "학교별 안내", path: PATH },
           ]),
           {
             "@context": "https://schema.org",
@@ -56,29 +106,79 @@ export default async function UniversityIndexPage() {
       <div className={READING_SHELL}>
         <ContentBreadcrumb items={[{ href: "/", label: "홈" }, { label: "학교별 안내" }]} />
         <PageHeader
-          eyebrow="UNIVERSITY GUIDE"
-          title="학교별 대학생 소개팅 안내"
-          lead="학교를 골라 썸타임의 학교 인증 방법과 공식 앱 이용 경로를 확인하세요."
+          eyebrow="UNIVERSITY GUIDE · 2026"
+          title="지역별·학교별 대학생 소개팅 안내"
+          lead="서울·부산·대전·경기·인천·대구·광주 등 주요 캠퍼스별 학교 인증 소개팅 안내와 지역 생활권 매칭 기준을 확인하세요."
+          className="mb-6"
         />
 
-        <nav aria-label="학교 목록">
-          <ul className="divide-y divide-[#EEE8FF] border-y border-[#EEE8FF]">
+        <OneTapStoreBar
+          eyebrow="SOMETIME CAMPUS"
+          heading="내 학교 인증하고 같은 지역 20대 또래 만나기"
+          description="같은 학교·학과 제외 · 연락처 해시 지인 차단 · 외모 점수 심사 없음"
+          surface="landing_university"
+          contentKey="university-index"
+          placement="university-index-hero"
+          tone="primary"
+        />
+
+        <nav aria-label="학교 목록" className="mt-10">
+          <h2 className={`mb-4 ${READING_H2}`}>주요 학교별 안내</h2>
+          <ul className="divide-y divide-[#E5E8EB] border-y border-[#E5E8EB]">
             {items.map((item) => (
               <li key={item.path}>
                 <Link
                   href={item.path}
-                  className="flex min-h-12 items-center py-4 text-lg font-bold tracking-[-0.02em] text-[#201823] transition-colors duration-150 hover:text-[#5B35B5]"
+                  className="flex min-h-12 items-center justify-between gap-3 py-4 text-lg font-bold tracking-[-0.02em] text-[#191F28] transition-colors duration-150 hover:text-[#4E5968]"
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {item.regionLabel ? (
+                    <span className="shrink-0 rounded-full bg-[#F2F4F6] px-2.5 py-0.5 text-xs font-semibold text-[#4E5968]">
+                      {item.regionLabel}
+                    </span>
+                  ) : null}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        <Link href="/verification" className={`mt-10 inline-flex min-h-11 items-center ${READING_LINK}`}>
-          학교 인증 방법 보기
-        </Link>
+        <section aria-labelledby="regional-campus-hubs" className="mt-12">
+          <h2 id="regional-campus-hubs" className={`mb-3 ${READING_H2}`}>
+            지역별 캠퍼스 학식·생활정보 허브
+          </h2>
+          <p className={`mb-4 ${READING_BODY}`}>
+            부산·서울·경기·대전·대구·광주 등 권역별 대학 학식과 공지·학사일정도 썸타임 캠퍼스
+            허브에서 함께 확인할 수 있어요.
+          </p>
+          <ul className="grid gap-1 sm:grid-cols-2 sm:gap-x-5">
+            {REGIONAL_CAMPUS_HUBS.map((hub) => (
+              <li key={hub.href}>
+                <a
+                  href={hub.href}
+                  className={`inline-flex min-h-11 items-center py-2 text-[16px] leading-6 ${READING_LINK}`}
+                >
+                  {hub.label} →
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#E5E8EB] pt-6">
+          {UNIVERSITY_INDEX_LINKS.map((link) => {
+            const Tag = isOtherAppPath(link.href) ? "a" : Link;
+            return (
+              <Tag
+                key={link.href}
+                href={link.href}
+                className={`inline-flex min-h-11 items-center ${READING_LINK}`}
+              >
+                {link.label}
+              </Tag>
+            );
+          })}
+        </div>
       </div>
     </ContentShell>
   );

@@ -13,7 +13,21 @@ import {
 test("static sitemap dates are explicit stable content versions", () => {
   assert.equal(STATIC_SITEMAP_LASTMOD["/download"], "2026-09-08T00:00:00+09:00");
   assert.equal(STATIC_SITEMAP_LASTMOD["/stories"], "2026-09-08T00:00:00+09:00");
-  assert.equal(STATIC_SITEMAP_LASTMOD["/university"], "2026-11-23T00:00:00+09:00");
+  for (const refreshedPath of [
+    "/college-meeting",
+    "/reviews",
+    "/safety",
+    "/verification",
+    "/dating-lab",
+    "/dating-lab/reply-gap-check",
+    "/university",
+  ] as const) {
+    assert.equal(
+      STATIC_SITEMAP_LASTMOD[refreshedPath],
+      "2026-12-27T00:00:00+09:00",
+      refreshedPath,
+    );
+  }
   assert.equal(UNIVERSITY_SITEMAP_LIMIT, 40);
   assert.equal(UNIVERSITY_SITEMAP_MIN_VERIFIED_COUNT, 20);
 });
