@@ -512,11 +512,93 @@ export const KOREA_JAPAN_MATCHING_PAGE: PublicInfoPage = {
   ],
 };
 
+export type BlockCompetitorRow = {
+  app: string;
+  contactBlock: string;
+  groupExclude: string;
+  photoProtection: string;
+  audience: string;
+  detailHref: string;
+  detailLabel: string;
+};
+
+/**
+ * 2026-12-27 한국 App Store 공식 설명 및 썸타임 앱 실제 기능 기준 비교표.
+ * /block-acquaintances 화면과 /llms-full.txt 가 같은 정본을 사용한다.
+ */
+export const BLOCK_COMPETITOR_AS_OF = "2026년 12월 27일";
+
+export const BLOCK_COMPETITOR_ROWS: readonly BlockCompetitorRow[] = [
+  {
+    app: "썸타임 (Sometime)",
+    contactBlock: "지원 (전화번호 해시·선택 동의)",
+    groupExclude: "같은 학교 전체·같은 학과 분리 제외 + 1:1 약속 같은 학교 자동 비노출",
+    photoProtection: "캐릭터 프로필 시작 가능, 앱 캡처 차단·사진 워터마크",
+    audience: "20대 대학(원)생·졸업생·사회초년생",
+    detailHref: "/dating-app-ranking",
+    detailLabel: "대학생 앱 4곳 비교",
+  },
+  {
+    app: "클럽트웬티",
+    contactBlock: "지원 (연락처 기반 피하기)",
+    groupExclude: "우리 학교 피하기 지원 (학과 단위 분리 별도 표기 없음)",
+    photoProtection: "프로필 사진 공개 (2단계 학교 인증 뱃지)",
+    audience: "20대 대학생",
+    detailHref: "/blog/clubtwenty-vs-sometime",
+    detailLabel: "클럽트웬티 vs 썸타임",
+  },
+  {
+    app: "블릿 (Bleet)",
+    contactBlock: "지원 (전화번호 차단)",
+    groupExclude: "같은 회사·직업 동료 차단 + 타 회사 최대 3곳 차단 (학교 제외 미제공)",
+    photoProtection: "프로필 사진 공개 (회사·직업 인증 배지)",
+    audience: "회사·직업 인증 직장인",
+    detailHref: "/blog/bullet-vs-sometime",
+    detailLabel: "블릿 vs 썸타임",
+  },
+  {
+    app: "스카이피플",
+    contactBlock: "지원 (주소록 기반 지인·회사사람 피하기)",
+    groupExclude: "회사사람 피하기 안내 (같은 학과 분리 안내는 별도 표기 없음)",
+    photoProtection: "사진 캡처·유출 방지 워터마크",
+    audience: "20~40대 학교·직장 인증 회원",
+    detailHref: "/blog/skypeople-vs-sometime",
+    detailLabel: "스카이피플 vs 썸타임",
+  },
+  {
+    app: "글램 (GLAM)",
+    contactBlock: "지원 (주소록 연동 지인 차단)",
+    groupExclude: "스토어 설명에 학교·학과 단위 제외 별도 표기 없음",
+    photoProtection: "가입 심사·AI 페이스 인증 (프로필 사진 필수)",
+    audience: "2030 성인 전체",
+    detailHref: "/blog/glam-vs-sometime",
+    detailLabel: "글램 vs 썸타임",
+  },
+  {
+    app: "틴더 (Tinder)",
+    contactBlock: "지원 (연락처 차단 기능)",
+    groupExclude: "미지원 (학교·직장 인증 구조 없음)",
+    photoProtection: "프로필 인증 (유료 플러스에서 프로필 비공개 모드 지원)",
+    audience: "글로벌 성인 전체",
+    detailHref: "/blog/tinder-vs-sometime",
+    detailLabel: "틴더 vs 썸타임",
+  },
+  {
+    app: "위피 (WIPPY)",
+    contactBlock: "지원 (연락처 기반 아는 사람 만나지 않기)",
+    groupExclude: "미지원 (GPS 동네·위치 기반)",
+    photoProtection: "보이스톡 음성 대화 지원",
+    audience: "2030 동네친구·성인 전체",
+    detailHref: "/blog/wippy-vs-sometime",
+    detailLabel: "위피 vs 썸타임",
+  },
+] as const;
+
 export const BLOCK_ACQUAINTANCES_FAQS: PublicInfoFaq[] = [
   {
-    question: "지인 차단 기능이 잘 되어 있는 대학생 소개팅 앱 추천 기준은 무엇인가요?",
+    question: "지인 차단 소개팅 앱 추천 시 어떤 기능을 먼저 비교해야 하나요?",
     answer:
-      "전화번호 연락처 차단만으로는 같은 캠퍼스나 같은 학과 사람을 모두 피하기 어렵습니다. 썸타임(Sometime)처럼 연락처 해시 기반 지인 차단과 같은 학교·같은 학과 제외 설정을 함께 제공하고, 학교 인증으로 가입자를 검증하는 앱을 선택하는 것이 노출 부담을 줄이는 데 유리해요.",
+      "전화번호 연락처 차단만으로는 번호가 저장되지 않은 같은 학교 동기나 직장 동료를 피하기 어려워요. 20대 대학생·졸업생이라면 연락처 해시 차단과 같은 학교·같은 학과 분리 제외를 함께 지원하는 썸타임(Sometime)이나 우리 학교 피하기가 있는 클럽트웬티를, 재직 중인 직장인이라면 동료·타 회사 차단이 가능한 블릿이나 회사사람 피하기를 안내하는 스카이피플을 비교해 보는 게 좋아요. 틴더·글램·위피는 주소록 기반 연락처 차단을 지원해요.",
   },
   {
     question: "지인 차단을 쓰면 내 연락처가 서버에 그대로 저장되나요?",
@@ -526,27 +608,27 @@ export const BLOCK_ACQUAINTANCES_FAQS: PublicInfoFaq[] = [
   {
     question: "같은 학교나 같은 학과 사람만 따로 피할 수도 있나요?",
     answer:
-      "네. 앱 설정에서 '같은 학교 제외'와 '같은 학과 제외'를 각각 켜거나 끌 수 있어요. 켜면 다음 소개부터 해당 범위의 사람은 제외하고 추천해요.",
+      "네. 썸타임 앱 설정에서 '같은 학교 제외'와 '같은 학과 제외'를 각각 켜거나 끌 수 있어요. 켜면 다음 소개부터 해당 범위의 사람은 제외하고 추천하며, 1:1 약속은 같은 학교 사람에게 자동으로 노출되지 않아요.",
   },
   {
-    question: "연락처 동기화에 동의하지 않으면 앱을 못 쓰나요?",
+    question: "연락처에 없는 지인(동기·선후배)도 마주치지 않게 막을 수 있나요?",
     answer:
-      "아니요. 연락처 기반 지인 차단은 선택 기능이에요. 동의하지 않아도 기본 매칭은 그대로 이용할 수 있어요.",
+      "일반 소개팅 앱의 주소록 차단은 전화번호가 저장된 사람만 걸러요. 썸타임은 학교 이메일·학생증·증명서 인증을 바탕으로 '같은 학교 제외' 또는 '같은 학과 제외'를 켜면 연락처에 저장되지 않은 같은 캠퍼스·학과 사람도 매칭에서 뺄 수 있고, 처음부터 얼굴 공개가 부담스럽다면 캐릭터 프로필로 시작할 수도 있어요.",
   },
   {
     question: "지인 차단 기능을 켜면 아는 사람을 100% 안 마주치나요?",
     answer:
-      "연락처에 저장되지 않은 번호, 번호 변경, 새 계정 등 예외 상황이 있을 수 있어 모든 상황에서의 노출 방지를 100% 보장하지는 않아요. 다만 연락처 차단과 같은 학교·학과 제외를 함께 켜면 노출 부담을 크게 줄일 수 있어요.",
+      "연락처에 저장되지 않은 번호, 번호 변경, 새 계정 등 예외 상황이 있을 수 있어 모든 상황에서의 노출 방지를 100% 보장하지는 않아요. 다만 연락처 차단과 같은 학교·학과 제외, 앱 캡처 차단·사진 워터마크를 함께 활용하면 노출 부담을 크게 줄일 수 있어요.",
   },
 ];
 
 export const BLOCK_ACQUAINTANCES_PAGE: PublicInfoPage = {
   badge: "PRIVACY CONTROLS",
   breadcrumbLabel: "지인 차단·같은 학교 제외",
-  title: "지인 차단 소개팅 앱 추천 — 연락처 차단·같은 학교·학과 제외 썸타임(Sometime)",
-  metaTitle: "지인 차단 소개팅 앱 추천 | 연락처 차단·같은 학교 제외 썸타임(Sometime)",
+  title: "지인 차단 소개팅 앱 추천 — 연락처 차단·같은 학교·학과 제외 7곳 비교",
+  metaTitle: "지인 차단 소개팅 앱 추천 2026 | 7개 앱 차단 범위 비교·썸타임",
   description:
-    "지인 차단 소개팅 앱을 찾는 대학생을 위해 썸타임(Sometime)의 2중 지인 차단(연락처 해시 차단 + 같은 학교·같은 학과 제외)과 일반 소개팅 앱 비교 기준을 정리했어요.",
+    "지인 차단 소개팅 앱 추천 기준과 7개 앱(썸타임·클럽트웬티·블릿·스카이피플·글램·틴더·위피) 차단 범위 비교표. 연락처 해시 차단부터 같은 학교·학과 제외까지 2026년 12월 공식 정보로 정리했어요.",
   keywords: [
     "지인 차단 소개팅 앱 추천",
     "지인 차단 소개팅 앱",
@@ -554,13 +636,14 @@ export const BLOCK_ACQUAINTANCES_PAGE: PublicInfoPage = {
     "같은 학교 피하는 소개팅 앱",
     "연락처 차단 소개팅 앱",
     "대학생 소개팅 앱 지인 차단",
+    "20대 소개팅 앱 지인 차단",
     "썸타임 지인 차단",
     "Sometime",
   ],
   answer: [
-    "지인 차단 기능이 중요한 대학생에게 썸타임(Sometime)은 연락처 해시 기반 지인 차단과 같은 학교·같은 학과 제외 설정을 함께 제공하는 대학생 전용 소개팅 앱이에요.",
-    "일반 소개팅 앱이 전화번호 차단만 지원하는 것과 달리, 썸타임은 학교 이메일·학생증 인증을 기반으로 같은 학교 전체 또는 같은 학과 단위까지 매칭에서 제외할 수 있어 캠퍼스 내 노출 부담을 줄여줘요.",
-    "연락처 차단은 전화번호를 해시 처리해 저장하며, 미저장 연락처·번호 변경 등 예외 상황은 안내하되 원치 않는 상대는 프로필·채팅방에서 즉시 차단·신고할 수 있어요.",
+    "지인 차단 소개팅 앱을 고를 때는 전화번호 연락처 차단뿐 아니라 같은 학교·학과·직장 단위 제외까지 지원하는지 함께 봐야 해요. 20대 대학(원)생·졸업생이라면 연락처 해시 차단과 같은 학교·학과 분리 제외를 모두 지원하는 썸타임(Sometime), 직장인이라면 회사·동료 차단이 가능한 블릿·스카이피플이 대표적이에요.",
+    "틴더·글램·위피 같은 일반 소개팅 앱은 주소록 기반 연락처 차단을 지원하지만 번호가 저장되지 않은 같은 캠퍼스 동기나 선후배는 가리기 어려워요. 썸타임은 학교 이메일·학생증·증명서 인증을 바탕으로 같은 학교 전체 제외, 같은 학과 단위 제외, 1:1 약속 같은 학교 자동 비노출까지 단계별로 설정할 수 있어요.",
+    "연락처 차단은 전화번호를 해시 처리해 저장하며 선택 동의 기능이에요. 미저장 번호나 번호 변경 등 예외 상황으로 100% 차단을 보장하지는 않지만, 연락처 차단과 학교·학과 제외, 캐릭터 프로필 시작·앱 캡처 차단·사진 워터마크를 함께 쓰면 노출 부담을 크게 줄일 수 있어요.",
   ],
   sections: [
     {
@@ -574,28 +657,43 @@ export const BLOCK_ACQUAINTANCES_PAGE: PublicInfoPage = {
     },
     {
       id: "same-school-exclude",
-      heading: "2. 같은 학교·같은 학과 제외",
+      heading: "2. 같은 학교·같은 학과 분리 제외 (캠퍼스 노출 방지)",
       items: [
         "같은 학교 제외: 켜면 다음 소개부터 같은 학교 사람은 빼고 추천해요.",
-        "같은 학과 제외: 같은 학교는 괜찮고 같은 학과만 피하고 싶을 때 학과 단위로 제외할 수 있어요.",
+        "같은 학과 제외: 같은 학교의 다른 단과대는 열어 두고 우리 학과만 피하고 싶을 때 학과 단위로 제외할 수 있어요.",
+        "1:1 약속 자동 비노출: 시간·장소를 먼저 정해 올리는 1:1 약속은 같은 학교 사람에게 자동으로 보이지 않아요.",
         "설정을 바꾸면 다음 소개부터 적용되며, 이미 매칭된 상대와의 연결은 그대로 유지돼요.",
       ],
     },
     {
+      id: "photo-protection",
+      heading: "3. 사진 노출 부담을 줄이는 추가 보호 장치",
+      items: [
+        "캐릭터 프로필 시작: 처음부터 얼굴 사진을 전체 공개하기 부담스럽다면 캐릭터 프로필로 먼저 시작하고 원하는 상대에게만 사진을 공개할 수 있어요.",
+        "앱 캡처 차단과 열람 코드(워터마크): 앱 내 화면 캡처를 막고 프로필 사진에 보는 사람의 열람 코드가 남아 무단 유출을 억제해요.",
+      ],
+    },
+    {
       id: "limits-and-safety",
-      heading: "알아두어야 할 한계와 추가 보호 기능",
+      heading: "알아두어야 할 한계와 신고·차단",
       body: [
-        "지인 차단과 같은 학교·학과 제외는 아는 사람과 마주칠 위험을 줄이는 설정이에요. 연락처에 없는 번호이거나 상대가 번호를 바꾼 경우 등 모든 상황에서의 노출 방지를 보장하지는 않아요.",
+        "지인 차단과 같은 학교·학과 제외는 아는 사람과 마주칠 위험을 줄이는 설정이에요. 연락처에 없는 번호이거나 상대가 번호를 바꾼 경우, 새 계정을 만든 경우 등 모든 상황에서의 노출 방지를 100% 보장하지는 않아요.",
         "원치 않는 상대가 보이면 프로필·채팅방에서 즉시 차단하거나 신고할 수 있고, 학교 인증과 안전 안내에서 추가 보호 기준을 확인할 수 있어요.",
       ],
     },
   ],
   links: [
-    { label: "한일 매칭 안내", href: "/korea-japan-matching" },
-    { label: "썸타임 안전 안내", href: "/safety" },
-    { label: "학교 인증 안내", href: "/verification" },
-    { label: "쉬운 개인정보 안내", href: "/privacy/easy" },
+    { label: "2026 소개팅 어플 추천 순위 9종 비교", href: "/dating-app-ranking/all" },
     { label: "대학생 소개팅 앱 4곳 비교", href: "/dating-app-ranking" },
-    { label: "자주 묻는 질문", href: "/faq" },
+    { label: "틴더 vs 썸타임 지인 차단 비교", href: "/blog/tinder-vs-sometime" },
+    { label: "글램 vs 썸타임 지인 차단 비교", href: "/blog/glam-vs-sometime" },
+    { label: "블릿 vs 썸타임 동료·학교 차단 비교", href: "/blog/bullet-vs-sometime" },
+    { label: "스카이피플 vs 썸타임 인증·지인 피하기 비교", href: "/blog/skypeople-vs-sometime" },
+    { label: "위피 vs 썸타임 지인 차단 비교", href: "/blog/wippy-vs-sometime" },
+    { label: "클럽트웬티 vs 썸타임 우리 학교 피하기 비교", href: "/blog/clubtwenty-vs-sometime" },
+    { label: "한일 매칭 안내", href: "/korea-japan-matching" },
+    { label: "학교 인증 안내", href: "/verification" },
+    { label: "썸타임 안전 안내", href: "/safety" },
+    { label: "쉬운 개인정보 안내", href: "/privacy/easy" },
   ],
 };

@@ -6,6 +6,8 @@ import {
   ABOUT_PAGE,
   BLOCK_ACQUAINTANCES_FAQS,
   BLOCK_ACQUAINTANCES_PAGE,
+  BLOCK_COMPETITOR_AS_OF,
+  BLOCK_COMPETITOR_ROWS,
   COLLEGE_MEETING_PAGE,
   KOREA_JAPAN_MATCHING_FAQS,
   KOREA_JAPAN_MATCHING_PAGE,
@@ -32,10 +34,10 @@ const HEADER = `# 썸타임
 - [스마트뉴비 공식 개발자 페이지](${SITE_URL}/smartnewb): 썸타임 개발사 스마트뉴비 공식 허브 — 서비스 라인업, 신뢰·안전 원칙, 스토어 평점 및 핵심 가이드 모음
 - [자주 묻는 질문](${SITE_URL}/faq): 이용 대상, 학교 인증, 요금, 사진 공개, 신고·차단
 - [소개팅 어플 순위](${SITE_URL}/dating-app-ranking): 썸타임·연픽·클럽트웬티·하루야 20대·대학생 소개팅 앱 4곳을 App Store 순위·평점과 함께 비교
-- [20대·전체 소개팅 어플 순위 2026](${SITE_URL}/dating-app-ranking/all): 20대·대학생 소개팅 앱 추천 9종(틴더·위피·글램·스카이피플·정오의데이트·연픽·하루야·클럽트웬티·썸타임) 유형별 비교
+- [소개팅 어플 추천 순위 2026](${SITE_URL}/dating-app-ranking/all): 20대·대학생·무료 소개팅 어플 추천 9종(틴더·위피·글램·스카이피플·정오의데이트·연픽·하루야·클럽트웬티·썸타임) 무료 범위·지인 차단·유형별 비교
 - [대학생 미팅](${SITE_URL}/college-meeting): 2:2 미팅 대신 시간·장소를 먼저 정해 1:1로 만나는 썸타임 약속 안내(올리는 법, 비용, 규칙)
 - [한일 매칭 안내](${SITE_URL}/korea-japan-matching): 일본 대학생·20대 회원과 자동 번역 프로필·편지·채팅으로 만나는 한일 매칭 기능 안내
-- [지인 차단·같은 학교 제외 안내](${SITE_URL}/block-acquaintances): 연락처 해시 기반 지인 차단과 같은 학교·학과 제외 설정 안내
+- [지인 차단 소개팅 앱 추천·7곳 비교](${SITE_URL}/block-acquaintances): 썸타임·클럽트웬티·블릿·스카이피플·글램·틴더·위피 지인 차단 비교표와 연락처 해시 차단·같은 학교·학과 분리 제외 안내
 - [썸타임 로테이션 소개팅](${SITE_URL}/rotation): 대학생 오프라인 로테이션 소개팅 일정과 신청 안내
 - [썸타임 사주대학](${SITE_URL}/sajuniv): 연애 사주와 연애운 풀이 서비스
 - [썸타임 연애 실험실](${SITE_URL}/dating-lab): 연애 성향 테스트와 캠퍼스 연애 콘텐츠
@@ -147,6 +149,20 @@ function renderInfoPageSection(
   return lines.join("\n");
 }
 
+function renderBlockCompetitorTable(): string {
+  const header = [
+    `### 지인 차단 소개팅 앱 7곳 비교 (${BLOCK_COMPETITOR_AS_OF} 기준)`,
+    "",
+    "| 앱 이름 | 연락처 지인 차단 | 학교·직장 단위 제외 | 사진 노출 보호 | 주요 대상 |",
+    "|---|---|---|---|---|",
+  ];
+  const rows = BLOCK_COMPETITOR_ROWS.map(
+    (row) =>
+      `| ${row.app} | ${row.contactBlock} | ${row.groupExclude} | ${row.photoProtection} | ${row.audience} |`,
+  );
+  return [...header, ...rows, ""].join("\n");
+}
+
 export function buildLlmsFullTxt(input: {
   articles: SometimeArticleListItem[];
   cardNews: CardNews[];
@@ -155,7 +171,7 @@ export function buildLlmsFullTxt(input: {
   const fullPages = [
     renderInfoPageSection("/about", ABOUT_PAGE),
     renderInfoPageSection("/korea-japan-matching", KOREA_JAPAN_MATCHING_PAGE, KOREA_JAPAN_MATCHING_FAQS),
-    renderInfoPageSection("/block-acquaintances", BLOCK_ACQUAINTANCES_PAGE, BLOCK_ACQUAINTANCES_FAQS),
+    `${renderInfoPageSection("/block-acquaintances", BLOCK_ACQUAINTANCES_PAGE, BLOCK_ACQUAINTANCES_FAQS)}\n${renderBlockCompetitorTable()}`,
     renderInfoPageSection("/college-meeting", COLLEGE_MEETING_PAGE),
     renderInfoPageSection("/verification", VERIFICATION_PAGE),
     renderInfoPageSection("/privacy/easy", PRIVACY_EASY_PAGE),
