@@ -97,8 +97,8 @@ export function InfoPageBody({
       {afterSections ? <div className="mt-12 sm:mt-14">{afterSections}</div> : null}
 
       {links && links.length > 0 && (
-        <section className="mt-12 border-t border-[#EEE8FF] pt-8 sm:mt-14">
-          <h2 className="mb-3 text-[15px] font-bold text-[#625A68]">
+        <section className="mt-12 border-t border-[#E5E8EB] pt-8 sm:mt-14">
+          <h2 className="mb-3 text-[15px] font-bold text-[#4E5968]">
             바로가기와 관련 안내
           </h2>
           <ul className="grid gap-1 sm:grid-cols-2 sm:gap-x-5">

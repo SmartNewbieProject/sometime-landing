@@ -1,15 +1,23 @@
 // 서버 지역 코드의 한글 표기(solo-nestjs-api kr-region-expansion-path-builder.strategy.ts)와 동일하게 유지한다.
 export const UNIVERSITY_REGION_LABELS: Record<string, string> = {
+  ASA: "아산시",
   BSN: "부산광역시",
   CAN: "천안시",
+  CCN: "춘천시",
   CJU: "청주시",
+  CWN: "창원시",
   DGU: "대구광역시",
   DJN: "대전광역시",
+  GJJ: "공주시",
   GWJ: "광주광역시",
   ICN: "인천광역시",
+  JJA: "제주시",
+  JJU: "전주시",
   KYG: "경기도",
   PHG: "포항시",
   SEL: "서울특별시",
+  SJG: "세종특별자치시",
+  SWN: "수원시",
   ULS: "울산광역시",
 };
 

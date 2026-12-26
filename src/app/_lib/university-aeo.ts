@@ -19,7 +19,7 @@ export type UniversityRegionalContext = {
 };
 
 export const UNIVERSITY_PROOF_FACTS = [
-  { label: "학교 인증", value: "학교 이메일 또는 학생증·재학·졸업증명서" },
+  { label: "소속 인증(선택적 신뢰 배지)", value: "학생증·재학증명서·졸업증명서·직장 서류 제출" },
   { label: "지인 차단", value: "연락처 해시 차단 + 같은 학교·같은 학과 제외" },
   { label: "프로필 시작", value: "외모 점수 심사 없음 · 캐릭터 시작 및 선택 사진 공개" },
   { label: "1:1 첫 답장 속도", value: "채팅방 2,361개 기준 중앙값 11.7분 · 24시간 내 답장률 96.2%" },
@@ -31,13 +31,28 @@ const CAMPUS_HUB_BASE = "https://some-in-univ.com";
 
 // 2026-12-27 실응답(HTTP 200) 확인 완료된 /campus/[slug] 및 /campus/[slug]/meal 매핑
 const CAMPUS_SEO_SLUG_BY_CODE: Record<string, string> = {
+  // 대전·충청권
   HBU: "hanbat-university",
   CNU: "chungnam-national-university",
   KAIST: "kaist",
   DJU: "daejeon-university",
   MWU: "mokwon-university",
   PJU: "paichai-university",
+  HNU: "hnu",
+  WSU: "wsu",
+  KYU: "kyu",
   CBNU: "chungbuk-national-university",
+  CBCJU: "cbcju",
+  CBSWU: "cbswu",
+  CADKU: "cadku",
+  CABU: "cabu",
+  CASCHU: "caschu",
+  CANSU: "cansu",
+  CAHU: "cahu",
+  CAKUT: "cakut",
+  CAKNU: "caknu",
+  CABCU: "cabcu",
+  // 서울·수도권
   SELHYU: "hanyang-university",
   SELKOR: "korea-university",
   SELSSU: "soongsil-university",
@@ -48,7 +63,6 @@ const CAMPUS_SEO_SLUG_BY_CODE: Record<string, string> = {
   SELDGU: "dongguk-university",
   SELYSN: "yonsei-university",
   SELSTU: "seoultech",
-  PNU: "pnu",
   SELKHU: "selkhu",
   SELKKU: "selkku",
   SELHIU: "selhiu",
@@ -62,8 +76,29 @@ const CAMPUS_SEO_SLUG_BY_CODE: Record<string, string> = {
   KYGGCU: "kyggcu",
   ICNINHA: "icninha",
   ICNINU: "icninu",
-  PHGPOSTECH: "phgpostech",
+  // 부산·울산권
+  PNU: "pnu",
+  PKNU: "pknu",
+  DAU: "dau",
+  DEU: "deu",
+  KSU: "ksu",
+  KMOU: "kmou",
+  DSU: "dsu",
+  BUFS: "bufs",
+  USU: "usu",
+  // 대구·경북권
+  DGKNU: "dgknu",
+  DGYNU: "dgynu",
+  DGKMU: "dgkmu",
+  DGDAU: "dgdau",
+  DGCAU: "dgcau",
+  DGYIT: "dgyit",
+  DGDHU: "dgdhu",
   DGDGIST: "dgdgist",
+  PHGPOSTECH: "phgpostech",
+  // 광주·전라권
+  GWJGNU: "gwjgnu",
+  GWJCAU: "gwjcau",
   GWJGIST: "gwjgist",
 };
 
@@ -165,7 +200,7 @@ export function buildUniversityRegionalContext({
       return {
         shortRegion: "서울",
         heading: `서울 대학생 소개팅, ${displayName} 생활권에서 만나는 기준`,
-        summary: `서울은 캠퍼스가 밀집해 있어 일반 소개팅 앱에서 동기나 같은 과 선후배를 마주치기 쉬워요. 썸타임은 학교 이메일·학생증 인증을 바탕으로 ${displayName} 학생이 같은 학교·학과 제외와 지인 차단을 켠 채 서울권 인근 대학 또래와 1:1로 연결되도록 돕고 있어요.`,
+        summary: `서울은 캠퍼스가 밀집해 있어 일반 소개팅 앱에서 동기나 같은 과 선후배를 마주치기 쉬워요. 썸타임은 학생증·재학·졸업증명서 인증(선택적 신뢰 배지)과 학교 정보를 바탕으로 ${displayName} 학생이 같은 학교·학과 제외와 지인 차단을 켠 채 서울권 인근 대학 또래와 1:1로 연결되도록 돕고 있어요.`,
         highlights: [
           "서울 주요 대학가 생활권(신촌·안암·왕십리·혜화·건대·관악 등) 인근 캠퍼스 20대 또래 매칭",
           "같은 학교 제외와 같은 학과 제외를 따로 설정해 아는 사람 마주침 부담 완화",
@@ -321,7 +356,7 @@ export function buildUniversityFaqs({
     {
       question: `${displayName} 학생은 썸타임 학교 인증을 어떻게 진행하나요?`,
       answer:
-        "학교 이메일 인증 또는 학생증·재학·졸업증명서 제출 두 가지 경로 중 하나를 선택해 인증할 수 있어요. 인증과 프로필 승인이 끝나기 전에는 프로필이 다른 이용자에게 보이지 않아요.",
+        "학생증·재학증명서·졸업증명서·직장 서류 등 소속 확인 자료를 제출해 선택적 신뢰 배지 인증을 받을 수 있어요. 서류 인증은 필수가 아닌 선택 절차이며, 프로필 심사 승인이 끝나기 전에는 프로필이 다른 이용자에게 보이지 않아요.",
     },
     {
       question: `${displayName} 같은 학교나 같은 학과 사람을 피할 수 있나요?`,

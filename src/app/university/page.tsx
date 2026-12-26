@@ -56,6 +56,16 @@ const UNIVERSITY_INDEX_LINKS = [
   { label: "대학생 과팅·미팅 vs 1:1 약속", href: "/college-meeting" },
 ] as const;
 
+const PRIORITY_REGION_GROUPS = [
+  { code: "BSN", title: "부산권 대학" },
+  { code: "DJN", title: "대전권 대학" },
+  { code: "DGU", title: "대구권 대학" },
+  { code: "GWJ", title: "광주권 대학" },
+  { code: "SEL", title: "서울권 대학" },
+  { code: "KYG", title: "경기권 대학" },
+  { code: "ICN", title: "인천권 대학" },
+] as const;
+
 export default async function UniversityIndexPage() {
   const listed = await getListedUniversities();
   if (listed.length === 0) {
@@ -67,9 +77,15 @@ export default async function UniversityIndexPage() {
     .map((university) => ({
       path: `/university/${encodeURIComponent(university.code)}`,
       label: `${universityDisplayName(university)} 소개팅`,
+      region: university.region ?? null,
       regionLabel: university.region ? UNIVERSITY_REGION_LABELS[university.region] : undefined,
     }))
     .sort((a, b) => a.label.localeCompare(b.label, "ko"));
+
+  const regionalHighlights = PRIORITY_REGION_GROUPS.map((group) => ({
+    ...group,
+    universities: items.filter((item) => item.region === group.code),
+  })).filter((group) => group.universities.length > 0);
 
   return (
     <ContentShell>
@@ -121,6 +137,57 @@ export default async function UniversityIndexPage() {
           placement="university-index-hero"
           tone="primary"
         />
+
+        {regionalHighlights.length > 0 ? (
+          <section aria-labelledby="regional-university-groups" className="mt-10">
+            <h2 id="regional-university-groups" className={`mb-4 ${READING_H2}`}>
+              권역별 대학생 소개팅 바로가기
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {regionalHighlights.map((group) => (
+                <div
+                  key={group.code}
+                  className="rounded-2xl border border-[#E5E8EB] bg-[#F8F9FA] p-5"
+                >
+                  <h3 className="text-base font-extrabold text-[#191F28]">{group.title}</h3>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {group.universities.slice(0, 6).map((item) => (
+                      <li key={item.path}>
+                        <Link
+                          href={item.path}
+                          className="inline-flex min-h-9 items-center rounded-xl border border-[#E5E8EB] bg-white px-3 py-1.5 text-sm font-semibold text-[#191F28] transition-colors hover:border-[#B0B8C1]"
+                        >
+                          {item.label.replace(/ 소개팅$/, "")}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              {!regionalHighlights.some((g) => g.code === "GWJ") ? (
+                <div className="rounded-2xl border border-[#E5E8EB] bg-[#F8F9FA] p-5">
+                  <h3 className="text-base font-extrabold text-[#191F28]">광주권 대학</h3>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {[
+                      { path: "/university/GWJGNU", label: "전남대학교" },
+                      { path: "/university/GWJCAU", label: "조선대학교" },
+                      { path: "/university/GWJGIST", label: "광주과학기술원" },
+                    ].map((item) => (
+                      <li key={item.path}>
+                        <Link
+                          href={item.path}
+                          className="inline-flex min-h-9 items-center rounded-xl border border-[#E5E8EB] bg-white px-3 py-1.5 text-sm font-semibold text-[#191F28] transition-colors hover:border-[#B0B8C1]"
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
 
         <nav aria-label="학교 목록" className="mt-10">
           <h2 className={`mb-4 ${READING_H2}`}>주요 학교별 안내</h2>

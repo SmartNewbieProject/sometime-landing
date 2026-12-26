@@ -58,3 +58,34 @@ test("the listing is capped at the sitemap limit", async () => {
 
   assert.equal(listed.length, 40);
 });
+
+test("regional anchor universities outside /universities/top are merged, deduplicated, and ranked", async () => {
+  useFakeApi({
+    SELSNU: 100,
+    PNU: 142,
+    PKNU: 57,
+    DAU: 66,
+    DGKNU: 116,
+    HBU: 368,
+  });
+
+  // Simulate /universities/top returning only SELSNU + PNU while HBU/DGKNU/DAU/PKNU exist via /web/university-data
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = (async (input) => {
+    const url = new URL(input instanceof Request ? input.url : input.toString());
+    if (url.pathname.endsWith("/universities/top")) {
+      return Response.json([
+        { id: "id-SELSNU", code: "SELSNU", name: "서울대학교", region: "SEL" },
+        { id: "id-PNU", code: "PNU", name: "부산대학교", region: "BSN" },
+      ]);
+    }
+    return prevFetch(input);
+  }) as typeof fetch;
+
+  const listed = await getListedUniversities();
+
+  assert.deepEqual(
+    listed.map((university) => university.code),
+    ["HBU", "PNU", "DGKNU", "SELSNU", "DAU", "PKNU"],
+  );
+});

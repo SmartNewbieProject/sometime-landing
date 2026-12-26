@@ -143,7 +143,7 @@ export default async function UniversityPage({ params }: PageProps) {
         <OneTapStoreBar
           eyebrow={`${regional.shortRegion} CAMPUS MATCHING`}
           heading={`${displayName} 학생이라면 1탭으로 썸타임 시작하기`}
-          description="학교 이메일·학생증 인증 · 같은 학교·학과 제외 · 연락처 지인 차단 지원"
+          description="학생증·재학·졸업 서류 신뢰 배지 · 같은 학교·학과 제외 · 연락처 지인 차단 지원"
           surface="landing_university"
           contentKey={contentKey}
           placement="university-hero"

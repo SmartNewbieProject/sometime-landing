@@ -12,6 +12,7 @@ export const APEX_CANONICAL_STATIC_PATHS = [
   "/blog",
   "/card-news",
   "/college-meeting",
+  "/dating-lab",
   "/stories",
   "/community-guidelines",
   "/download",
@@ -30,6 +31,7 @@ const APEX_CANONICAL_DYNAMIC_PREFIXES = [
   "/blog/",
   "/card-news/",
   "/community/",
+  "/dating-lab/",
   "/mbti-compatibility/",
   "/university/",
 ] as const;
