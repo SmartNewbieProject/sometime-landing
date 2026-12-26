@@ -21,6 +21,28 @@ test("buildUniversityCampusLinks maps flagship university codes to canonical som
   assert.equal(pnu[1].href, "https://some-in-univ.com/campus/pnu");
   assert.equal(pnu[2].href, "https://some-in-univ.com/campus/region/busan");
 
+  for (const [code, slug, regionSlug] of [
+    ["PKNU", "pknu", "busan"],
+    ["DAU", "dau", "busan"],
+    ["DEU", "deu", "busan"],
+    ["DGKNU", "dgknu", "daegu"],
+    ["GWJGNU", "gwjgnu", "gwangju"],
+    ["HNU", "hnu", "daejeon"],
+  ] as const) {
+    const regionCode =
+      regionSlug === "busan"
+        ? "BSN"
+        : regionSlug === "daegu"
+          ? "DGU"
+          : regionSlug === "gwangju"
+            ? "GWJ"
+            : "DJN";
+    const links = buildUniversityCampusLinks({ code, displayName: code, region: regionCode });
+    assert.equal(links[0].href, `https://some-in-univ.com/campus/${slug}/meal`, code);
+    assert.equal(links[1].href, `https://some-in-univ.com/campus/${slug}`, code);
+    assert.equal(links[2].href, `https://some-in-univ.com/campus/region/${regionSlug}`, code);
+  }
+
   const missingWithRegion = buildUniversityCampusLinks({
     code: "KYGDKU",
     displayName: "단국대학교(경기도)",

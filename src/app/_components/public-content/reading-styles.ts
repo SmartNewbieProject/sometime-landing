@@ -6,6 +6,7 @@ export const READING_H2 =
   "font-wantedSans text-[28px] font-extrabold leading-[1.4] tracking-[-0.03em] text-[#201823] sm:text-[30px]";
 export const READING_H3 =
   "font-wantedSans text-[22px] font-extrabold leading-[1.4] tracking-[-0.03em] text-[#201823] sm:text-2xl";
-export const READING_LINK = "font-semibold text-[#5B35B5] underline decoration-1 underline-offset-4";
-export const READING_RULE = "border-[#EEE8FF]";
-export const READING_MUTED = "text-[#625A68]";
+export const READING_LINK =
+  "font-semibold text-[#191F28] underline decoration-[#B0B8C1] decoration-1 underline-offset-4 transition-colors hover:decoration-[#191F28]";
+export const READING_RULE = "border-[#E5E8EB]";
+export const READING_MUTED = "text-[#4E5968]";

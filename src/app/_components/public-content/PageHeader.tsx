@@ -14,11 +14,11 @@ export function PageHeader({
 }) {
   return (
     <header className={className}>
-      {eyebrow ? <p className="mb-3 text-sm font-bold text-[#5B35B5]">{eyebrow}</p> : null}
-      <h1 className="font-wantedSans text-[32px] font-extrabold leading-[1.3] tracking-[-0.04em] text-[#201823] sm:text-[44px]">
+      {eyebrow ? <p className="mb-3 text-sm font-bold text-[#4E5968]">{eyebrow}</p> : null}
+      <h1 className="font-wantedSans text-[32px] font-extrabold leading-[1.3] tracking-[-0.04em] text-[#191F28] sm:text-[44px]">
         {title}
       </h1>
-      {lead ? <div className="mt-4 text-lg leading-[1.6] tracking-[-0.01em] text-[#625A68] sm:text-[21px]">{lead}</div> : null}
+      {lead ? <div className="mt-4 text-lg leading-[1.6] tracking-[-0.01em] text-[#4E5968] sm:text-[21px]">{lead}</div> : null}
     </header>
   );
 }

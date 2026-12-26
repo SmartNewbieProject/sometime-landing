@@ -56,17 +56,17 @@ export function TrialChatCta({
 
   return (
     <aside
-      className={`overflow-hidden rounded-[28px] border border-[#EEE8FF] bg-gradient-to-br from-[#FCFAFF] via-white to-[#F4F0FF] p-6 sm:p-8 ${className}`}
+      className={`overflow-hidden rounded-2xl border border-[#E5E8EB] bg-white p-6 sm:p-8 ${className}`}
       aria-labelledby="trial-chat-cta-title"
     >
-      <p className="text-[13px] font-semibold tracking-wide text-[#7A4AE2]">{eyebrow}</p>
+      <p className="text-[13px] font-bold tracking-wide text-[#4E5968]">{eyebrow}</p>
       <h2
         id="trial-chat-cta-title"
-        className="mt-2 font-wantedSans text-[22px] font-bold leading-[30px] text-black sm:text-[24px] sm:leading-[32px]"
+        className="mt-2 font-wantedSans text-[22px] font-bold leading-[30px] text-[#191F28] sm:text-[24px] sm:leading-[32px]"
       >
         {title}
       </h2>
-      <p className="mt-3 max-w-[520px] text-[15px] font-medium leading-[25px] text-[#666]">
+      <p className="mt-3 max-w-[520px] text-[15px] font-medium leading-[25px] text-[#4E5968]">
         {description}
       </p>
 
@@ -74,11 +74,11 @@ export function TrialChatCta({
         <Link
           href={href}
           onClick={handleClick}
-          className="inline-flex items-center justify-center rounded-[30px] bg-[#7A4AE2] px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_12px_28px_rgba(122,74,226,0.28)] transition hover:-translate-y-0.5 hover:bg-[#6B3FD0]"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#7A4AE2] px-6 py-3 text-[15px] font-bold text-white transition-colors hover:bg-[#5B35B5]"
         >
           가상 인연과 먼저 대화해보기
         </Link>
-        <p className="text-[12px] font-medium leading-[18px] text-[#9B8EBD]">
+        <p className="text-[12px] font-medium leading-[18px] text-[#6B7684]">
           체험용 · 로그인 없이 시작 · 쿼터 내에서 메시지 가능
         </p>
       </div>

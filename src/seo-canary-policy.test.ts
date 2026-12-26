@@ -17,6 +17,7 @@ test("all indexable public route families are apex canonical", () => {
     "/blog",
     "/card-news",
     "/college-meeting",
+    "/dating-lab",
     "/stories",
     "/community-guidelines",
     "/download",
@@ -37,6 +38,8 @@ test("all indexable public route families are apex canonical", () => {
     "/blog/naver-224354328060",
     "/card-news/019fef9b-88cc-7a75-9294-4dbdd9d71d9c",
     "/community/019fef9b-88cc-7a75-9294-4dbdd9d71d9c",
+    "/dating-lab",
+    "/dating-lab/reply-gap-check",
     "/mbti-compatibility",
     "/mbti-compatibility/infp",
     "/university/DJU",
@@ -128,6 +131,8 @@ test("direct hits on the public vercel.app host redirect to the same apex path",
     ["/university/DKJU", "", `${APEX_CANONICAL_ORIGIN}/university/KNU`],
     ["/community", "?source=gsc", `${APEX_CANONICAL_ORIGIN}/stories?source=gsc`],
     ["/sitemap.xml", "", `${APEX_CANONICAL_ORIGIN}/sitemap.xml`],
+    ["/dating-lab", "", `${APEX_CANONICAL_ORIGIN}/dating-lab`],
+    ["/dating-lab/reply-gap-check", "", `${APEX_CANONICAL_ORIGIN}/dating-lab/reply-gap-check`],
     ["/faq", "", `${APEX_CANONICAL_ORIGIN}/faq`],
   ] as const) {
     assert.equal(
@@ -158,6 +163,8 @@ test("render host keeps serving when the request arrived through a Vercel rewrit
     "/university/DJU",
     "/community",
     "/sitemap.xml",
+    "/dating-lab",
+    "/dating-lab/reply-gap-check",
     "/feed.xml",
   ]) {
     assert.equal(

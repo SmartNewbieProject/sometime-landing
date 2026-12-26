@@ -100,7 +100,7 @@ function MobileStoreInstallBar({ contentKey }: { contentKey?: string }) {
   return (
     <aside
       data-mobile-store-sticky
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5E8EB] bg-white/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden"
+      className="!m-0 fixed inset-x-0 bottom-0 z-40 border-t border-[#E5E8EB] bg-white/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden"
       aria-label="썸타임 앱 설치"
     >
       <div className="mx-auto flex max-w-[728px] items-center gap-3">

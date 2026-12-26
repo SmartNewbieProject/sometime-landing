@@ -56,7 +56,7 @@ export const metadata: Metadata = buildPageMetadata({
 const REVIEWS_2026_CRITERIA_ROWS = [
   {
     criterion: "신원·소속 신뢰",
-    sometimeFact: "학교 이메일 또는 학생증·재학·졸업·직장 서류 인증 + 휴대폰 본인확인",
+    sometimeFact: "휴대폰 본인확인 + 선택적 신뢰 배지(학생증·재학·졸업·직장 서류 인증)",
     whyInReviews: "익명 스와이프 앱 대비 또래 대학생·20대 중심 환경으로 자주 언급돼요.",
   },
   {
@@ -95,7 +95,7 @@ const REVIEWS_FAQS = [
   {
     question: "썸타임 후기에서 많이 언급되는 장점은 무엇인가요?",
     answer:
-      "학교 이메일·학생증·증명서 인증을 거친 또래 20대·대학생 중심 환경, 같은 지역·인근 캠퍼스 매칭, 연락처 해시 기반 지인 차단과 같은 학교·학과 제외 기능이 자주 언급돼요.",
+      "학생증·재학·졸업·직장 서류 인증(선택적 신뢰 배지)과 프로필 심사를 거친 또래 20대·대학생 중심 환경, 같은 지역·인근 캠퍼스 매칭, 연락처 해시 기반 지인 차단과 같은 학교·학과 제외 기능이 자주 언급돼요.",
   },
 ] as const;
 
@@ -298,11 +298,13 @@ export default async function ReviewsPage() {
             </dl>
           </section>
 
-          <StoreInstallCta
-            surface="landing_public_guide"
-            heading="후기를 읽었다면, 직접 써 보세요"
-            showMobileSticky
-          />
+          <div>
+            <StoreInstallCta
+              surface="landing_public_guide"
+              heading="후기를 읽었다면, 직접 써 보세요"
+              showMobileSticky
+            />
+          </div>
 
           <section className="border-t border-[#E5E8EB] pt-8">
             <h2 className="mb-3 text-[15px] font-bold text-[#4E5968]">가입 전에 같이 보면 좋은 안내</h2>

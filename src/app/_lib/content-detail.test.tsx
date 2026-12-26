@@ -382,16 +382,28 @@ test("refreshed 2026 commercial hubs (/college-meeting, /reviews, /safety, /veri
   assert.ok(reviewsHtml.includes('href="/dating-app-ranking/all"'));
 
   const safetyHtml = renderDetail(<SafetyPage />);
+  const safetyVisibleText = safetyHtml.replace(/<[^>]+>/g, " ");
   assert.ok(safetyHtml.includes('id="safety-checklist"'));
   assert.ok(safetyHtml.includes('id="safety-faq"'));
   assert.ok(safetyHtml.includes('"@type":"FAQPage"'));
   assert.ok(safetyHtml.includes('"dateModified":"2026-12-27"'));
+  // Policy guard parity with solo-nestjs-api public-pages.guard.spec.ts
+  assert.ok(!safetyVisibleText.includes("학교 이메일"), "/safety must not mention retired school email");
+  assert.ok(!safetyVisibleText.includes("100%"), "/safety must not contain forbidden 100% claim");
+  assert.ok(!safetyVisibleText.includes("무관용"), "/safety must not contain forbidden literal");
+  assert.ok(!safetyVisibleText.includes("보장해요"), "/safety must not contain overclaim literal");
+  assert.ok(!safetyHtml.includes("from-[#FCFAFF]"), "/safety TrialChatCta must not use purple gradient card");
 
   const verificationHtml = renderDetail(<VerificationPage />);
+  const verificationVisibleText = verificationHtml.replace(/<[^>]+>/g, " ");
   assert.ok(verificationHtml.includes('id="verification-paths"'));
   assert.ok(verificationHtml.includes('id="verification-faq"'));
   assert.ok(verificationHtml.includes('"@type":"FAQPage"'));
   assert.ok(verificationHtml.includes('"dateModified":"2026-12-27"'));
+  assert.ok(verificationVisibleText.includes("선택적 신뢰 배지"), "/verification must state optional trust badge policy");
+  assert.ok(!verificationVisibleText.includes("학교 이메일"), "/verification must not mention retired school email");
+  assert.ok(!verificationVisibleText.includes("010-8465-2476"), "/verification contact channel must be email only");
+  assert.ok(!verificationHtml.includes("text-[#5B35B5]"), "refreshed pages must not use purple text");
 });
 
 test("/dating-lab hub and /dating-lab/reply-gap-check render answer-first summary, bidirectional links, and 1-tap OneLink CTA", () => {
