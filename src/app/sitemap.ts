@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { MBTI_TYPES } from "./_lib/mbti-compatibility";
+import { allCanonicalMbtiPairSlugs, MBTI_TYPES } from "./_lib/mbti-compatibility";
 import { getCardNewsLifecycle } from "./_lib/public-content-lifecycle";
 import {
   getAllBlogArticles,
@@ -264,5 +264,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticEntries, ...mbtiTypeEntries, ...blogEntries, ...cardNewsEntries, ...universityEntries];
+  const mbtiPairEntries: MetadataRoute.Sitemap = allCanonicalMbtiPairSlugs().map((slug) => ({
+    url: `${SITE_URL}/mbti-compatibility/${slug}`,
+    lastModified: getStaticSitemapLastmod("/mbti-compatibility"),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
+  return [
+    ...staticEntries,
+    ...mbtiTypeEntries,
+    ...mbtiPairEntries,
+    ...blogEntries,
+    ...cardNewsEntries,
+    ...universityEntries,
+  ];
 }

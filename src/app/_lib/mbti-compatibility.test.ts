@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  allCanonicalMbtiPairSlugs,
   axisAnalysis,
   bestMatches,
   buildPairFaqs,
@@ -80,4 +81,18 @@ test("axisAnalysis and FAQ builders return complete non-empty content", () => {
   assert.equal(axes[3].shared, false);
   assert.equal(buildTypeFaqs("INFP").length, 4);
   assert.equal(buildPairFaqs("ENFP", "INFJ").length, 3);
+});
+
+test("allCanonicalMbtiPairSlugs produces 136 unique canonical non-redirect pair slugs", () => {
+  const slugs = allCanonicalMbtiPairSlugs();
+  assert.equal(slugs.length, 136);
+  assert.equal(new Set(slugs).size, 136);
+  assert.ok(slugs.includes("enfp-infj"));
+  assert.ok(slugs.includes("intp-istp"));
+  assert.ok(slugs.includes("enfp-enfp"));
+  for (const slug of slugs) {
+    const parsed = parseMbtiSlug(slug);
+    assert.equal(parsed?.kind, "pair", `expected pair for ${slug}`);
+    assert.equal(parsed?.needsRedirect, false, `expected canonical slug for ${slug}`);
+  }
 });
