@@ -1,6 +1,6 @@
 /**
  * document.referrer 를 고정 어휘 두 값으로만 줄인다. 원본 URL·호스트는 어디에도 남기지 않는다
- * (Mixpanel 의 $referrer 차단 정책 유지). 채널 값은 analytics/seo-organic-acquisition.md 의
+ * (분석 도구에도 원본을 보내지 않는다). 채널 값은 analytics/seo-organic-acquisition.md 의
  * utm_medium 어휘(seo, ai_search)와 맞춘다.
  */
 

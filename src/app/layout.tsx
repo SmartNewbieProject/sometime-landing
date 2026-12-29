@@ -4,7 +4,7 @@ import { Nanum_Pen_Script } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata } from "next";
 import { AmplitudeProvider } from "./_components/AmplitudeProvider";
-import { MixpanelProvider } from "./_components/MixpanelProvider";
+import { LandingPageViewTracker } from "./_components/LandingPageViewTracker";
 import { SITE_URL } from "./_lib/public-content";
 import {
   DEFAULT_KEYWORDS,
@@ -178,7 +178,7 @@ export default function RootLayout({
       <body
         className={`${pretendard.variable} ${wnatedSans.variable} ${nanumPenScript.variable} antialiased relative`}
       >
-        <MixpanelProvider />
+        <LandingPageViewTracker />
         {children}
       </body>
 

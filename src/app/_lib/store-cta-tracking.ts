@@ -1,6 +1,5 @@
 "use client";
 
-import mixpanel from "mixpanel-browser";
 import { classifyReferrer, type ReferrerClassification } from "./referrer-channel";
 import {
   appendStoreClickIds,
@@ -12,7 +11,6 @@ import {
   type StoreCtaSurface,
 } from "./store-links";
 
-let initialized = false;
 // document.referrer 는 클라이언트 라우팅으로 바뀌지 않는다. 첫 조회만 외부 유입으로 센다.
 let entryViewPending = true;
 let entryReferrer: ReferrerClassification | undefined;
@@ -45,12 +43,12 @@ function trackedQueryValue(searchParams: URLSearchParams, key: string): string |
 
 function incomingAttribution(searchParams: URLSearchParams) {
   return {
-    incoming_utm_source: trackedQueryValue(searchParams, "utm_source"),
-    incoming_utm_medium: trackedQueryValue(searchParams, "utm_medium"),
-    incoming_utm_campaign: trackedQueryValue(searchParams, "utm_campaign"),
-    incoming_utm_content: trackedQueryValue(searchParams, "utm_content"),
-    incoming_utm_term: trackedQueryValue(searchParams, "utm_term"),
-    incoming_utm_id: trackedQueryValue(searchParams, "utm_id"),
+    utm_source: trackedQueryValue(searchParams, "utm_source"),
+    utm_medium: trackedQueryValue(searchParams, "utm_medium"),
+    utm_campaign: trackedQueryValue(searchParams, "utm_campaign"),
+    utm_content: trackedQueryValue(searchParams, "utm_content"),
+    utm_term: trackedQueryValue(searchParams, "utm_term"),
+    utm_id: trackedQueryValue(searchParams, "utm_id"),
   };
 }
 
@@ -58,31 +56,32 @@ function validClickId(value: string | null): string | undefined {
   return value && UUID.test(value) ? value : undefined;
 }
 
-function storeDestination(url: URL, store: Store) {
-  const destinationAppId =
-    store === "android"
-      ? (url.searchParams.get("id") ?? "com.smartnewb.sometimes")
-      : (url.pathname.match(/\/id(\d+)/)?.[1] ?? "6746120889");
+const AMPLITUDE_ENDPOINT = "https://api2.amplitude.com/2/httpapi";
 
-  return {
-    destination_url: `${url.origin}${url.pathname}`,
-    destination_host: url.host,
-    destination_path: url.pathname,
-    destination_app_id: destinationAppId,
-  };
-}
-
-export function initializeLandingMixpanel() {
-  const token = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
-  if (!token || initialized) return;
-
-  mixpanel.init(token, {
-    autocapture: false,
-    track_pageview: false,
-    persistence: "localStorage",
-    property_blacklist: ["$current_url", "$referrer", "$initial_referrer"],
-  });
-  initialized = true;
+/**
+ * 앱·캠퍼스와 같은 Amplitude 프로젝트로 보낸다(AmplitudeProvider 의 NEXT_PUBLIC_AMPLITUDE_KEY 는 다른 옛 프로젝트).
+ * 이벤트 속성은 프로젝트당 2,000개 한도라 이미 등록된 이름만 쓴다. keepalive 라 스토어로 이동해도 전송된다.
+ */
+function sendLandingEvent(eventType: string, deviceId: string, props: Record<string, unknown>) {
+  const apiKey = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
+  if (!apiKey) return;
+  void fetch(AMPLITUDE_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "*/*" },
+    keepalive: true,
+    body: JSON.stringify({
+      api_key: apiKey,
+      events: [
+        {
+          event_type: eventType,
+          device_id: deviceId,
+          time: Date.now(),
+          insert_id: createUuidV7(),
+          event_properties: { ...props, platform: "web" },
+        },
+      ],
+    }),
+  }).catch((error) => console.warn("[analytics] 전송 실패", error));
 }
 
 export function trackLandingPageView({
@@ -92,17 +91,13 @@ export function trackLandingPageView({
   pathname?: string | null;
   search?: string | null;
 } = {}) {
-  initializeLandingMixpanel();
-  if (!process.env.NEXT_PUBLIC_MIXPANEL_TOKEN) return;
-
   const normalizedPathname =
     pathname ?? (typeof window !== "undefined" ? window.location.pathname : undefined);
   const normalizedSearch =
     search ?? (typeof window !== "undefined" ? window.location.search : undefined) ?? "";
   const searchParams = new URLSearchParams(normalizedSearch.replace(/^\?/, ""));
   const urlAttributionId = validClickId(searchParams.get("attribution_id"));
-  const attributionId = getOrCreateLandingAttributionId(urlAttributionId);
-  if (attributionId) mixpanel.identify(attributionId);
+  const attributionId = getOrCreateLandingAttributionId(urlAttributionId) ?? createUuidV7();
 
   const page = typeof window !== "undefined" ? window.location : undefined;
   const isEntryView = entryViewPending;
@@ -111,15 +106,13 @@ export function trackLandingPageView({
     ? classifyReferrer(typeof document !== "undefined" ? document.referrer : undefined, page?.host)
     : undefined;
   if (isEntryView) entryReferrer = referrer;
-  mixpanel.track("Landing_Page_Viewed", {
+  sendLandingEvent("Landing_Page_Viewed", attributionId, {
     env: resolveLandingEnvironment(page?.hostname),
-    attribution_id: attributionId ?? undefined,
-    page: normalizedPathname ?? undefined,
+    attribution_id: attributionId,
     page_path: normalizedPathname ?? undefined,
-    page_host: page?.host,
-    is_entry_view: isEntryView,
-    referrer_channel: referrer?.channel,
-    referrer_source: referrer?.source,
+    surface: "landing",
+    source: referrer?.channel,
+    detail: referrer?.source,
     ...incomingAttribution(searchParams),
   });
 }
@@ -133,7 +126,6 @@ export function trackStoreCtaClick(input: {
   legacyType?: string;
 }): string {
   const { store, surface, contentKey, href } = input;
-  initializeLandingMixpanel();
 
   const clickUrl = new URL(href ?? buildStoreUrl({ store, surface, contentKey }));
   const attribution = buildStoreAttribution(surface, contentKey);
@@ -148,33 +140,28 @@ export function trackStoreCtaClick(input: {
     appendStoreClickIds({ href: clickUrl.toString(), store, attributionId, touchId }),
   );
 
-  if (!process.env.NEXT_PUBLIC_MIXPANEL_TOKEN) return attributedClickUrl.toString();
-
   const page = typeof window !== "undefined" ? window.location : undefined;
-  const incoming = new URLSearchParams(page?.search ?? "");
-  mixpanel.track("Store_CTA_Clicked", {
+  // utm_* 는 캠퍼스·비교 페이지와 같이 스토어로 나가는 값이다. 들어온 utm 은 같은 attribution_id 의 조회 이벤트에 있다.
+  sendLandingEvent("Store_CTA_Clicked", attributionId, {
     env: resolveLandingEnvironment(page?.hostname),
     attribution_id: attributionId,
     touch_id: touchId,
     utm_link_id: trackedQueryValue(attributedClickUrl.searchParams, "utm_link_id"),
-    page: page?.pathname,
     page_path: page?.pathname,
-    page_host: page?.host,
     position: surface,
     surface,
     store,
-    ...storeDestination(attributedClickUrl, store),
-    ...incomingAttribution(incoming),
-    outbound_utm_source:
+    destination_path: attributedClickUrl.pathname,
+    utm_source:
       trackedQueryValue(attributedClickUrl.searchParams, "utm_source") ?? attribution.utm_source,
-    outbound_utm_medium:
+    utm_medium:
       trackedQueryValue(attributedClickUrl.searchParams, "utm_medium") ?? attribution.utm_medium,
-    outbound_utm_campaign:
+    utm_campaign:
       trackedQueryValue(attributedClickUrl.searchParams, "utm_campaign") ?? attribution.utm_campaign,
-    outbound_utm_content:
+    utm_content:
       trackedQueryValue(attributedClickUrl.searchParams, "utm_content") ?? attribution.utm_content,
-    entry_referrer_channel: entryReferrer?.channel,
-    entry_referrer_source: entryReferrer?.source,
+    source: entryReferrer?.channel,
+    detail: entryReferrer?.source,
   });
   return attributedClickUrl.toString();
 }

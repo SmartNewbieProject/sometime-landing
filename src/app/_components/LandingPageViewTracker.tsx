@@ -4,17 +4,17 @@ import { Suspense, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { trackLandingPageView } from "../_lib/store-cta-tracking";
 
-export function buildMixpanelPageViewInput(
+export function buildPageViewInput(
   pathname: string | null,
   searchParams: { toString(): string } | null,
 ) {
   return { pathname, search: searchParams?.toString() ?? "" };
 }
 
-function MixpanelPageViewTracker() {
+function PageViewTracker() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { pathname: trackedPathname, search } = buildMixpanelPageViewInput(pathname, searchParams);
+  const { pathname: trackedPathname, search } = buildPageViewInput(pathname, searchParams);
 
   useEffect(() => {
     trackLandingPageView({ pathname: trackedPathname, search });
@@ -23,10 +23,10 @@ function MixpanelPageViewTracker() {
   return null;
 }
 
-export function MixpanelProvider() {
+export function LandingPageViewTracker() {
   return (
     <Suspense fallback={null}>
-      <MixpanelPageViewTracker />
+      <PageViewTracker />
     </Suspense>
   );
 }
